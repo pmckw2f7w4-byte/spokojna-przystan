@@ -358,7 +358,8 @@ textarea{min-height:88px;resize:vertical}
 <section class="view" id="v-narzedzia">
  <h1>Narzędzia</h1>
  <p class="lead">Rzeczy na co dzień i na trudniejsze chwile. Wszystko zapisuje się na tym urządzeniu.</p>
- <div class="tabs" role="tablist" id="tTabs">
+ <div class="tabs" role="tablist" id="tTabs" style="flex-wrap:wrap;overflow:visible">
+  <button role="tab" data-t="leki">Leki</button>
   <button role="tab" data-t="dziennik">Dziennik</button>
   <button role="tab" data-t="sen">Sen</button>
   <button role="tab" data-t="energia">Energia i granice</button>
@@ -366,7 +367,6 @@ textarea{min-height:88px;resize:vertical}
   <button role="tab" data-t="zmiany">Zmiany</button>
   <button role="tab" data-t="plan">Plan bezpieczeństwa</button>
   <button role="tab" data-t="dzwieki">Dźwięki</button>
-  <button role="tab" data-t="leki">Leki</button>
   <button role="tab" data-t="ai">Zapytaj AI</button>
  </div>
 
@@ -872,6 +872,6 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);route();
 }
 </script>
-<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{}))</script>
 </body>
 </html>
