@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spokojna przystań</title>
-<meta name="claude:search" content="Klikalny prototyp aplikacji mobilnej i tabletowej do radzenia sobie ze stresem, przeciążeniem i zmęczeniem. Ma ekran dnia z krótkim samopoczuciem, bazę wiedzy, ćwiczenia oddechowe z animowanym kołem, uziemienie krok po kroku, ruch, regulację sensoryczną i moduł żywienia z licznikiem wody, własną bazę wiedzy z dodawaniem i edycją tekstów, a także dziennik nastroju z wykresem tygodnia, sen, budżet energii, karty komunikacyjne, przygotowanie do zmian, plan bezpieczeństwa i generator szumów oraz miejsce na zadanie pytania asystentowi AI i dzienniczek leków. Spokojne, stonowane kolory i tryb ograniczenia bodźców, w stylu aplikacji wellbeing.">
+<meta name="claude:search" content="Klikalny prototyp aplikacji mobilnej i tabletowej do radzenia sobie ze stresem, przeciążeniem i zmęczeniem. Ma ekran dnia z krótkim samopoczuciem, bazę wiedzy, ćwiczenia oddechowe z animowanym kołem, uziemienie krok po kroku, ruch, regulację sensoryczną i moduł żywienia z licznikiem wody, własną bazę wiedzy z dodawaniem i edycją tekstów, a także dziennik nastroju z wykresem tygodnia, sen, budżet energii, karty motywacyjne, przygotowanie do zmian, plan bezpieczeństwa i generator szumów oraz miejsce na zadanie pytania asystentowi AI i dzienniczek leków. Spokojne, stonowane kolory i tryb ograniczenia bodźców, w stylu aplikacji wellbeing.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -176,7 +176,7 @@ textarea{min-height:88px;resize:vertical}
  <div class="hero">
   <div>
    <h1 id="greet">Dzień dobry</h1>
-   <p>Jeden mały krok wystarczy. Nie musisz robić wszystkiego.</p>
+   <p id="greetSub">Jeden mały krok wystarczy. Nie musisz robić wszystkiego.</p>
    <div class="row"><a class="btn" href="#cwiczenia" data-ex="oddech">Oddychaj ze mną, 2 min</a></div>
   </div>
   <div class="card" style="color:var(--ink)">
@@ -363,7 +363,7 @@ textarea{min-height:88px;resize:vertical}
   <button role="tab" data-t="dziennik">Dziennik</button>
   <button role="tab" data-t="sen">Sen</button>
   <button role="tab" data-t="energia">Energia i granice</button>
-  <button role="tab" data-t="karty">Karty</button>
+  <button role="tab" data-t="karty">Karty motywacyjne</button>
   <button role="tab" data-t="zmiany">Zmiany</button>
   <button role="tab" data-t="plan">Plan bezpieczeństwa</button>
   <button role="tab" data-t="dzwieki">Dźwięki</button>
@@ -425,11 +425,16 @@ textarea{min-height:88px;resize:vertical}
  </div>
 
  <div class="ex" id="t-karty">
-  <div class="card" style="grid-column:1/-1">
-   <h2>Karty komunikacyjne</h2>
-   <p style="font-size:15px">Dotknij karty, żeby pokazać ją na całym ekranie. Przydaje się, gdy mowa jest trudna.</p>
+  <div class="card" style="background:var(--deepbg);color:#f1f6f5;border:0">
+   <p style="font-size:15px;color:#cfe0dd;margin:0 0 6px">Karta na dziś</p>
+   <p id="mDay" style="font-size:clamp(24px,4.5vw,34px);line-height:1.2;font-weight:700;margin:0 0 18px"></p>
+   <div class="row"><button class="btn" id="mDraw" style="background:#f1f6f5;color:#1d2b2e">Wylosuj inną</button><button class="btn alt" id="mFav" style="background:#ffffff22;color:#f1f6f5">Do ulubionych</button><button class="btn alt" id="mBig" style="background:#ffffff22;color:#f1f6f5">Pełny ekran</button><button class="btn alt" id="mDel" hidden style="background:#ffffff22;color:#f1f6f5">Usuń moją kartę</button></div>
+  </div>
+  <div class="card">
+   <h2>Moje karty motywacyjne</h2>
+   <div class="tabs" id="mCats" style="margin:8px 0 12px;flex-wrap:wrap"></div>
    <div class="cards" id="cards"></div>
-   <form class="add" id="cardF" style="margin-top:14px"><input id="cardIn" placeholder="Twoja karta, np. Zadzwoń do Ani" aria-label="Nowa karta"><button class="btn" type="submit">Dodaj</button></form>
+   <form class="add" id="cardF" style="margin-top:14px"><input id="cardIn" placeholder="Twoje zdanie, np. Dam radę, krok po kroku" aria-label="Nowa karta"><button class="btn" type="submit">Dodaj</button></form>
   </div>
  </div>
 
@@ -778,12 +783,26 @@ const ph=['Dziękuję za propozycję, ale tym razem odmówię.','Potrzebuję chw
 $('#phr').innerHTML=ph.map((x,i)=>`<div class="phr"><span>${x}</span><button class="small" data-i="${i}">Kopiuj</button></div>`).join('');
 $('#phr').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{await navigator.clipboard.writeText(ph[+b.dataset.i]);toast('Skopiowano')}catch(err){toast('Nie udało się skopiować')}});
 
-// karty
-const cards=ls.get('cards',['Potrzebuję ciszy','Nie mogę teraz mówić','Potrzebuję przerwy','Jest mi za głośno','Proszę, mów wolniej','Daj mi 10 minut','Proszę, nie dotykaj mnie','Potrzebuję wyjść na chwilę','Jestem przeciążona / przeciążony']);
-function drawCards(){$('#cards').innerHTML=cards.map((c,i)=>`<button data-i="${i}">${esc(c)}</button>`).join('')}
-$('#cards').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#bigTxt').textContent=cards[+b.dataset.i];$('#bigCard').showModal()});
+// karty motywacyjne
+const mBase=[['Odpoczynek','Odpoczynek to nie nagroda. To potrzeba.'],['Odpoczynek','Mogę zwolnić i nic złego się nie stanie.'],['Odpoczynek','Dziś wystarczy zrobić mniej.'],['Siła','Przeszłam już przez trudniejsze dni.'],['Siła','Małe kroki też prowadzą do przodu.'],['Siła','Robię, co mogę, z tym, co mam dziś.'],['Siła','Każdy dzień zaczyna się od nowa.'],['Ja','Moje potrzeby są ważne.'],['Ja','Nie muszę być taka jak inni, żeby być w porządku.'],['Ja','Mój sposób odczuwania świata jest prawdziwy.'],['Ja','Mam prawo mówić „nie”.'],['Spokój','Ta chwila minie. Oddychaj.'],['Spokój','Nie muszę dziś wszystkiego rozwiązać.'],['Spokój','Jestem tu i teraz. To wystarczy.'],['Spokój','Pozwalam sobie na ciszę.']];
+const mOwn=ls.get('motivOwn',[]),mFav=ls.get('motivFav',[]);let mCat='Wszystkie',mCur='';
+const mAll=()=>[...mBase.map(x=>({c:x[0],t:x[1]})),...mOwn.map(t=>({c:'Moje',t,own:1}))];
+const hash=x=>[...x].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+function mShow(t){mCur=t;$('#mDay').textContent=t;$('#mFav').textContent=mFav.includes(t)?'W ulubionych':'Do ulubionych';$('#mDel').hidden=!mOwn.includes(t);$('#mDel').textContent='Usuń moją kartę'}
+function drawCards(){const cats=['Wszystkie','Ulubione','Odpoczynek','Siła','Ja','Spokój','Moje'];
+ $('#mCats').innerHTML=cats.map(c=>`<button role="tab" aria-selected="${c===mCat}" data-c="${c}">${c}</button>`).join('');
+ const l=mAll().filter(x=>mCat==='Wszystkie'||(mCat==='Ulubione'?mFav.includes(x.t):x.c===mCat));
+ $('#cards').innerHTML=l.map(x=>`<button data-t="${esc(x.t)}">${esc(x.t)}${mFav.includes(x.t)?' ♥':''}</button>`).join('')||'<p style="color:var(--mute)">Tu nic jeszcze nie ma.</p>'}
+const all0=mAll(),daily=all0[hash(today)%all0.length].t;mShow(daily);
+$('#greetSub').textContent=daily;
+$('#mDraw').onclick=()=>{const l=mAll().filter(x=>x.t!==mCur);mShow(l[Math.floor(Math.random()*l.length)].t)};
+$('#mFav').onclick=()=>{const i=mFav.indexOf(mCur);i<0?mFav.push(mCur):mFav.splice(i,1);ls.set('motivFav',mFav);mShow(mCur);drawCards()};
+$('#mDel').onclick=()=>{const b=$('#mDel');if(b.textContent!=='Na pewno?'){b.textContent='Na pewno?';return}mOwn.splice(mOwn.indexOf(mCur),1);ls.set('motivOwn',mOwn);const f=mFav.indexOf(mCur);if(f>=0){mFav.splice(f,1);ls.set('motivFav',mFav)}mShow(daily);drawCards();toast('Usunięto')};
+$('#mBig').onclick=()=>{$('#bigTxt').textContent=mCur;$('#bigCard').showModal()};
+$('#mCats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mCat=b.dataset.c;drawCards()});
+$('#cards').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mShow(b.dataset.t);$('#v-narzedzia').scrollIntoView({block:'start'})});
 $('#bigCard').addEventListener('click',()=>$('#bigCard').close());
-$('#cardF').addEventListener('submit',e=>{e.preventDefault();const v=$('#cardIn').value.trim();if(!v)return;cards.push(v);ls.set('cards',cards);$('#cardIn').value='';drawCards()});
+$('#cardF').addEventListener('submit',e=>{e.preventDefault();const v=$('#cardIn').value.trim();if(!v)return;mOwn.push(v);ls.set('motivOwn',mOwn);$('#cardIn').value='';mCat='Moje';mShow(v);drawCards();toast('Dodano kartę')});
 drawCards();
 
 // zmiany
