@@ -439,6 +439,8 @@ textarea{min-height:88px;resize:vertical}
    <p style="font-size:15px">Wybierz sytuację i przejdź ją krok po kroku przed czasem. Możesz dopisać własne kroki.</p>
    <label class="fl" for="scSel">Sytuacja</label>
    <select class="inp" id="scSel"></select>
+   <div class="row" style="margin-top:8px"><button class="small" type="button" id="scNew">Nowa sytuacja</button><button class="small" type="button" id="scRen">Zmień nazwę</button><button class="small" type="button" id="scClr">Odznacz kroki</button><button class="small" type="button" id="scDel">Usuń sytuację</button></div>
+   <form id="scNF" hidden style="margin-top:10px"><label class="fl" for="scName" id="scNL">Nazwa sytuacji</label><div class="add"><input id="scName" placeholder="np. Rozmowa z szefem, wesele, dentysta"><button class="btn" type="submit">Zapisz</button></div></form>
    <ul class="plan" id="scSteps" style="margin-top:10px"></ul>
    <form class="add" id="scF"><input id="scIn" placeholder="Dodaj krok" aria-label="Nowy krok"><button class="btn" type="submit">Dodaj</button></form>
   </div>
@@ -788,8 +790,19 @@ drawCards();
 const sc=ls.get('scen',{'Wizyta u lekarza':['Sprawdź adres i drogę, zobacz zdjęcia budynku','Zapisz pytania i objawy na kartce','Spakuj słuchawki, wodę, dokument','W poczekalni: oddech 4-6','Po wizycie: 30 minut odpoczynku'],'Podróż':['Plan trasy i godzin, z zapasem','Lista rzeczy do spakowania dzień wcześniej','Bilet i dokumenty w jednym miejscu','Słuchawki i przekąska pod ręką','Cicha przerwa po dotarciu na miejsce'],'Nowe miejsce pracy':['Obejrzyj zdjęcia biura i drogę dojazdu','Zapytaj o plan pierwszego dnia','Ustal miejsce, gdzie można odpocząć','Przygotuj krótkie przedstawienie się','Wieczorem: nic więcej w planie']});
 const done=ls.get('scenDone',{});
 let cur=ls.get('scenCur',Object.keys(sc)[0]);if(!sc[cur])cur=Object.keys(sc)[0];
-function drawSc(){$('#scSel').innerHTML=Object.keys(sc).map(k=>`<option ${k===cur?'selected':''}>${esc(k)}</option>`).join('');const dn=done[cur]||[];
- $('#scSteps').innerHTML=sc[cur].map((x,i)=>`<li class="${dn.includes(i)?'done':''}"><time>${i+1}</time><span>${esc(x)}</span><input type="checkbox" data-i="${i}" ${dn.includes(i)?'checked':''} aria-label="Krok ${i+1}"></li>`).join('')}
+function drawSc(){$('#scSel').innerHTML=Object.keys(sc).map(k=>`<option value="${esc(k)}" ${k===cur?'selected':''}>${esc(k)}</option>`).join('');const dn=done[cur]||[];
+ $('#scSteps').innerHTML=sc[cur].map((x,i)=>`<li class="${dn.includes(i)?'done':''}"><time>${i+1}</time><span>${esc(x)}</span><span class="row" style="flex-wrap:nowrap;gap:6px"><input type="checkbox" data-i="${i}" ${dn.includes(i)?'checked':''} aria-label="Krok ${i+1}"><button class="small" type="button" data-x="${i}" aria-label="Usuń krok">×</button></span></li>`).join('')||'<li style="grid-template-columns:1fr"><span style="color:var(--mute)">Dodaj pierwszy krok poniżej.</span></li>'}
+$('#scSteps').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const i=+b.dataset.x;sc[cur].splice(i,1);done[cur]=(done[cur]||[]).filter(x=>x!==i).map(x=>x>i?x-1:x);ls.set('scen',sc);ls.set('scenDone',done);drawSc()});
+let scMode='';
+const scSave=()=>{ls.set('scen',sc);ls.set('scenDone',done);ls.set('scenCur',cur)};
+$('#scNew').onclick=()=>{scMode='new';$('#scNL').textContent='Nazwa nowej sytuacji';$('#scName').value='';$('#scNF').hidden=false;$('#scName').focus()};
+$('#scRen').onclick=()=>{scMode='ren';$('#scNL').textContent='Nowa nazwa';$('#scName').value=cur;$('#scNF').hidden=false;$('#scName').focus()};
+$('#scNF').addEventListener('submit',e=>{e.preventDefault();const v=$('#scName').value.trim();if(!v)return;if(sc[v]&&v!==cur){toast('Taka sytuacja już jest');return}
+ if(scMode==='new'){sc[v]=[];cur=v}else if(v!==cur){sc[v]=sc[cur];delete sc[cur];done[v]=done[cur];delete done[cur];cur=v}
+ $('#scNF').hidden=true;scSave();drawSc();toast('Zapisano')});
+$('#scClr').onclick=()=>{done[cur]=[];scSave();drawSc()};
+$('#scDel').onclick=()=>{const b=$('#scDel');if(Object.keys(sc).length<2){toast('Zostaw przynajmniej jedną sytuację');return}if(b.textContent!=='Na pewno?'){b.textContent='Na pewno?';setTimeout(()=>b.textContent='Usuń sytuację',3000);return}
+ delete sc[cur];delete done[cur];cur=Object.keys(sc)[0];b.textContent='Usuń sytuację';scSave();drawSc();toast('Usunięto')};
 $('#scSel').addEventListener('change',e=>{cur=e.target.value;ls.set('scenCur',cur);drawSc()});
 $('#scSteps').addEventListener('change',e=>{const i=+e.target.dataset.i,dn=done[cur]||[];done[cur]=e.target.checked?[...dn,i]:dn.filter(x=>x!==i);ls.set('scenDone',done);drawSc()});
 $('#scF').addEventListener('submit',e=>{e.preventDefault();const v=$('#scIn').value.trim();if(!v)return;sc[cur].push(v);ls.set('scen',sc);$('#scIn').value='';drawSc()});
