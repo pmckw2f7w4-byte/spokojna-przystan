@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spokojna przystań</title>
-<meta name="claude:search" content="Klikalny prototyp aplikacji mobilnej i tabletowej do radzenia sobie ze stresem, przeciążeniem i zmęczeniem. Ma ekran dnia z krótkim samopoczuciem, bazę wiedzy, ćwiczenia oddechowe z animowanym kołem, uziemienie krok po kroku, ruch, regulację sensoryczną i moduł żywienia z licznikiem wody, własną bazę wiedzy z dodawaniem i edycją tekstów, a także dziennik nastroju z wykresem tygodnia, sen, budżet energii, karty motywacyjne, przygotowanie do zmian, plan bezpieczeństwa i generator szumów oraz miejsce na zadanie pytania asystentowi AI i dzienniczek leków. Spokojne, stonowane kolory i tryb ograniczenia bodźców, w stylu aplikacji wellbeing.">
+<meta name="claude:search" content="Klikalny prototyp aplikacji mobilnej i tabletowej do radzenia sobie ze stresem, przeciążeniem i zmęczeniem. Ma ekran dnia z krótkim samopoczuciem, bazę wiedzy, ćwiczenia oddechowe z animowanym kołem, uziemienie krok po kroku, ruch, regulację sensoryczną i moduł żywienia z licznikiem wody, własną bazę wiedzy z dodawaniem i edycją tekstów, a także dziennik nastroju z wykresem tygodnia, plan na jutro, sen, budżet energii, karty motywacyjne, przygotowanie do zmian, plan bezpieczeństwa i generator szumów oraz miejsce na zadanie pytania asystentowi AI i dzienniczek leków. Spokojne, stonowane kolory i tryb ograniczenia bodźców, w stylu aplikacji wellbeing.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -194,12 +194,18 @@ textarea{min-height:88px;resize:vertical}
    <p class="lead" style="font-size:15px">Przewidywalny rytm zmniejsza napięcie. Zaznacz, co już za tobą.</p>
    <ul class="plan" id="plan"></ul>
   </div>
+  <div class="card" id="todayPlanCard" hidden>
+   <h2>Mój plan na dziś</h2>
+   <p id="tpNote" style="font-size:15px;color:var(--mute)"></p>
+   <ul class="plan" id="tpList"></ul>
+  </div>
   <div class="card">
    <h2>Na teraz</h2>
    <div class="plan">
     <a class="set" href="#cwiczenia" data-ex="uziemienie" style="color:inherit;text-decoration:none"><span><b>Uziemienie 5-4-3-2-1</b><small>Gdy myśli pędzą, 3 min</small></span><span class="tag">Start</span></a>
     <a class="set" href="#cwiczenia" data-ex="sensoryka" style="color:inherit;text-decoration:none"><span><b>Moja skrzynka sensoryczna</b><small>Co dziś pomaga ciału</small></span><span class="tag">Otwórz</span></a>
     <a class="set" href="#zywienie" style="color:inherit;text-decoration:none"><span><b>Woda i posiłki</b><small id="foodSum">0 z 8 szklanek</small></span><span class="tag">Zobacz</span></a>
+    <a class="set" href="#narzedzia" data-tool="jutro" style="color:inherit;text-decoration:none"><span><b>Plan na jutro</b><small id="tmSum">Zaplanuj wieczorem</small></span><span class="tag">Planuj</span></a>
     <a class="set" href="#narzedzia" data-tool="leki" style="color:inherit;text-decoration:none"><span><b>Leki</b><small id="medSum">Lista dawek na dziś</small></span><span class="tag">Otwórz</span></a>
     <a class="set" href="#narzedzia" data-tool="ai" style="color:inherit;text-decoration:none"><span><b>Zapytaj AI</b><small>Masz pytanie? Zadaj je Claude</small></span><span class="tag">Zapytaj</span></a>
     <a class="set" href="#wiedza" style="color:inherit;text-decoration:none"><span><b>Stres czy wypalenie?</b><small>Krótko o różnicach, 4 min czytania</small></span><span class="tag">Czytaj</span></a>
@@ -359,6 +365,7 @@ textarea{min-height:88px;resize:vertical}
  <h1>Narzędzia</h1>
  <p class="lead">Rzeczy na co dzień i na trudniejsze chwile. Wszystko zapisuje się na tym urządzeniu.</p>
  <div class="tabs" role="tablist" id="tTabs" style="flex-wrap:wrap;overflow:visible">
+  <button role="tab" data-t="jutro">Plan na jutro</button>
   <button role="tab" data-t="leki">Leki</button>
   <button role="tab" data-t="dziennik">Dziennik</button>
   <button role="tab" data-t="sen">Sen</button>
@@ -496,6 +503,27 @@ textarea{min-height:88px;resize:vertical}
    <label class="fl" for="sTimer">Wyłącz po</label>
    <select class="inp" id="sTimer"><option value="0">bez limitu</option><option value="600">10 minutach</option><option value="1800" selected>30 minutach</option><option value="3600">godzinie</option></select>
    <div class="row" style="margin-top:12px"><button class="btn alt" id="sndStop">Zatrzymaj</button></div>
+  </div>
+ </div>
+
+ <div class="ex" id="t-jutro">
+  <div class="card">
+   <h2 id="tmH">Plan na jutro</h2>
+   <p style="font-size:15px">Zaplanuj wieczorem, rano nie musisz już decydować. Rano plan pojawi się na ekranie Dziś.</p>
+   <ul class="plan" id="tmList"></ul>
+   <form id="tmF" style="margin-top:10px">
+    <div class="add"><input id="tmTime" type="time" aria-label="Godzina (opcjonalnie)" style="flex:0 0 120px;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);padding:8px 10px;font-size:16px"><input id="tmIn" placeholder="np. telefon do lekarza" aria-label="Co zaplanować"></div>
+    <div class="row" style="margin-top:8px;align-items:center"><label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="tmPri" style="width:22px;height:22px;accent-color:var(--deep)">Najważniejsze</label><button class="btn" type="submit" style="margin-left:auto">Dodaj</button></div>
+   </form>
+   <p id="tmLoad" style="font-size:15px;margin:12px 0 0"></p>
+  </div>
+  <div class="card">
+   <h3>Przygotuj dziś wieczorem</h3>
+   <ul class="plan" id="tmPrep"></ul>
+   <form class="add" id="tmPF" style="margin-top:8px"><input id="tmPIn" placeholder="np. ubranie, torba, lunch" aria-label="Do przygotowania"><button class="btn" type="submit">Dodaj</button></form>
+   <label class="fl" for="tmNote">Jak chcę się jutro czuć? Co mi w tym pomoże?</label>
+   <textarea id="tmNote" placeholder="np. spokojnie; zrobię przerwę po obiedzie"></textarea>
+   <div class="row" style="margin-top:10px"><button class="small" id="tmClear" type="button">Wyczyść plan</button></div>
   </div>
  </div>
 
@@ -859,6 +887,31 @@ function sPlay(k){sStop();try{ac=ac||new (window.AudioContext||window.webkitAudi
 $('#snd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.k===on?sStop():sPlay(b.dataset.k)});
 $('#vol').addEventListener('input',e=>{if(gain)gain.gain.value=+e.target.value});
 $('#sndStop').onclick=sStop;
+
+// plan na jutro
+const plans=ls.get('plans',{});
+const tmD=new Date(d);tmD.setDate(d.getDate()+1);const tmK=dk(tmD);
+const dnL=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
+const getP=k=>plans[k]||(plans[k]={i:[],p:[],n:''});
+const savePl=()=>{const keep={};Object.keys(plans).forEach(k=>{const[y,m,x]=k.split('-').map(Number);if((d-new Date(y,m-1,x))/864e5<30)keep[k]=plans[k]});ls.set('plans',keep)};
+const byTime=a=>a.slice().map((x,i)=>[x,i]).sort((a,b)=>(a[0].h||'99')<(b[0].h||'99')?-1:(a[0].h||'99')>(b[0].h||'99')?1:a[1]-b[1]);
+function rowP(x,i,del){return `<li class="${x.d?'done':''}" style="grid-template-columns:64px minmax(0,1fr) auto"><time>${esc(x.h||'')}</time><span>${x.pr?'<b>★ </b>':''}${esc(x.t)}</span><span class="row" style="flex-wrap:nowrap;gap:6px"><input type="checkbox" data-i="${i}" ${x.d?'checked':''} aria-label="${esc(x.t)}">${del?`<button class="small" type="button" data-x="${i}" aria-label="Usuń">×</button>`:''}</span></li>`}
+function drawTm(){const P=getP(tmK);$('#tmH').textContent=`Plan na jutro, ${dnL[tmD.getDay()]} ${tmD.getDate()}.${tmD.getMonth()+1}`;
+ $('#tmList').innerHTML=P.i.length?byTime(P.i).map(([x,i])=>rowP(x,i,1)).join(''):'<li style="grid-template-columns:1fr"><span style="color:var(--mute)">Nic jeszcze nie zaplanowałaś.</span></li>';
+ const pr=P.i.filter(x=>x.pr).length,n=P.i.length;$('#tmLoad').textContent=!n?'':pr>3?'Masz więcej niż 3 najważniejsze rzeczy. Czy któraś może poczekać?':n>8?`To ${n} punktów. Zostaw sobie trochę luzu na odpoczynek.`:`${n} ${n===1?'punkt':n<5?'punkty':'punktów'}, w tym ${pr} najważniejsze. Brzmi do zrobienia.`;
+ $('#tmPrep').innerHTML=P.p.map((x,i)=>`<li class="${x.d?'done':''}" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(x.t)}</span><span class="row" style="flex-wrap:nowrap;gap:6px"><input type="checkbox" data-i="${i}" ${x.d?'checked':''} aria-label="${esc(x.t)}"><button class="small" type="button" data-x="${i}" aria-label="Usuń">×</button></span></li>`).join('');
+ $('#tmNote').value=P.n||'';$('#tmSum').textContent=n?`Zaplanowane na jutro: ${n}`:'Zaplanuj wieczorem';
+ const T=plans[today];$('#todayPlanCard').hidden=!(T&&T.i.length);if(T&&T.i.length){$('#tpNote').textContent=T.n?'Wczoraj napisałaś: '+T.n:'';$('#tpList').innerHTML=byTime(T.i).map(([x,i])=>rowP(x,i,0)).join('')}}
+$('#tmF').addEventListener('submit',e=>{e.preventDefault();const v=$('#tmIn').value.trim();if(!v)return;getP(tmK).i.push({t:v,h:$('#tmTime').value,pr:$('#tmPri').checked});$('#tmIn').value='';$('#tmTime').value='';$('#tmPri').checked=false;savePl();drawTm()});
+$('#tmList').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;getP(tmK).i.splice(+b.dataset.x,1);savePl();drawTm()});
+$('#tmList').addEventListener('change',e=>{getP(tmK).i[+e.target.dataset.i].d=e.target.checked;savePl();drawTm()});
+$('#tpList').addEventListener('change',e=>{plans[today].i[+e.target.dataset.i].d=e.target.checked;savePl();drawTm()});
+$('#tmPF').addEventListener('submit',e=>{e.preventDefault();const v=$('#tmPIn').value.trim();if(!v)return;getP(tmK).p.push({t:v});$('#tmPIn').value='';savePl();drawTm()});
+$('#tmPrep').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;getP(tmK).p.splice(+b.dataset.x,1);savePl();drawTm()});
+$('#tmPrep').addEventListener('change',e=>{getP(tmK).p[+e.target.dataset.i].d=e.target.checked;savePl();drawTm()});
+$('#tmNote').addEventListener('input',e=>{getP(tmK).n=e.target.value;savePl()});
+$('#tmClear').onclick=()=>{const b=$('#tmClear');if(b.textContent!=='Na pewno?'){b.textContent='Na pewno?';setTimeout(()=>b.textContent='Wyczyść plan',3000);return}plans[tmK]={i:[],p:[],n:''};b.textContent='Wyczyść plan';savePl();drawTm()};
+drawTm();
 
 // leki
 const tod=['Rano','Południe','Wieczór','Przed snem'];
