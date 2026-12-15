@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spokojna przystań</title>
-<meta name="claude:search" content="Klikalny prototyp aplikacji mobilnej i tabletowej do radzenia sobie ze stresem, przeciążeniem i zmęczeniem. Ma ekran dnia z krótkim samopoczuciem, bazę wiedzy, ćwiczenia oddechowe z animowanym kołem, uziemienie krok po kroku, ruch, regulację sensoryczną i moduł żywienia z licznikiem wody, własną bazę wiedzy z dodawaniem i edycją tekstów, a także dziennik nastroju z wykresem tygodnia, sen, budżet energii, karty komunikacyjne, przygotowanie do zmian, plan bezpieczeństwa i generator szumów. Spokojne, stonowane kolory i tryb ograniczenia bodźców, w stylu aplikacji wellbeing.">
+<meta name="claude:search" content="Klikalny prototyp aplikacji mobilnej i tabletowej do radzenia sobie ze stresem, przeciążeniem i zmęczeniem. Ma ekran dnia z krótkim samopoczuciem, bazę wiedzy, ćwiczenia oddechowe z animowanym kołem, uziemienie krok po kroku, ruch, regulację sensoryczną i moduł żywienia z licznikiem wody, własną bazę wiedzy z dodawaniem i edycją tekstów, a także dziennik nastroju z wykresem tygodnia, sen, budżet energii, karty komunikacyjne, przygotowanie do zmian, plan bezpieczeństwa i generator szumów oraz miejsce na zadanie pytania asystentowi AI. Spokojne, stonowane kolory i tryb ograniczenia bodźców, w stylu aplikacji wellbeing.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -185,7 +185,7 @@ textarea{min-height:88px;resize:vertical}
    <div class="scale" id="sE"></div>
    <div class="lbl"><span>Obciążenie bodźcami</span><span id="bVal"></span></div>
    <div class="scale" id="sB"></div>
-   <p id="tip" style="margin:0;font-size:15px"></p>
+   <p id="tip" style="margin:0;font-size:15px;color:var(--ink)"></p>
   </div>
  </div>
  <div class="grid">
@@ -200,6 +200,7 @@ textarea{min-height:88px;resize:vertical}
     <a class="set" href="#cwiczenia" data-ex="uziemienie" style="color:inherit;text-decoration:none"><span><b>Uziemienie 5-4-3-2-1</b><small>Gdy myśli pędzą, 3 min</small></span><span class="tag">Start</span></a>
     <a class="set" href="#cwiczenia" data-ex="sensoryka" style="color:inherit;text-decoration:none"><span><b>Moja skrzynka sensoryczna</b><small>Co dziś pomaga ciału</small></span><span class="tag">Otwórz</span></a>
     <a class="set" href="#zywienie" style="color:inherit;text-decoration:none"><span><b>Woda i posiłki</b><small id="foodSum">0 z 8 szklanek</small></span><span class="tag">Zobacz</span></a>
+    <a class="set" href="#narzedzia" data-tool="ai" style="color:inherit;text-decoration:none"><span><b>Zapytaj AI</b><small>Masz pytanie? Zadaj je Claude</small></span><span class="tag">Zapytaj</span></a>
     <a class="set" href="#wiedza" style="color:inherit;text-decoration:none"><span><b>Stres czy wypalenie?</b><small>Krótko o różnicach, 4 min czytania</small></span><span class="tag">Czytaj</span></a>
    </div>
   </div>
@@ -364,6 +365,7 @@ textarea{min-height:88px;resize:vertical}
   <button role="tab" data-t="zmiany">Zmiany</button>
   <button role="tab" data-t="plan">Plan bezpieczeństwa</button>
   <button role="tab" data-t="dzwieki">Dźwięki</button>
+  <button role="tab" data-t="ai">Zapytaj AI</button>
  </div>
 
  <div class="ex" id="t-dziennik">
@@ -480,6 +482,24 @@ textarea{min-height:88px;resize:vertical}
    <label class="fl" for="sTimer">Wyłącz po</label>
    <select class="inp" id="sTimer"><option value="0">bez limitu</option><option value="600">10 minutach</option><option value="1800" selected>30 minutach</option><option value="3600">godzinie</option></select>
    <div class="row" style="margin-top:12px"><button class="btn alt" id="sndStop">Zatrzymaj</button></div>
+  </div>
+ </div>
+
+ <div class="ex" id="t-ai">
+  <div class="card">
+   <h2>Zapytaj AI</h2>
+   <p style="font-size:15px">Napisz pytanie o stres, wypalenie, autyzm, sen albo jedzenie. Otworzy się Claude z gotowym pytaniem i prośbą o spokojną, prostą odpowiedź po polsku.</p>
+   <label class="fl" for="aiQ">Twoje pytanie</label>
+   <textarea id="aiQ" style="min-height:140px" placeholder="np. Jak odróżnić zmęczenie od wypalenia?"></textarea>
+   <label class="set" style="border:0;padding:10px 0 0"><span><b>Dołącz moje samopoczucie</b><small>Energia i obciążenie bodźcami z ekranu Dziś</small></span><input type="checkbox" class="sw" id="aiCtx"></label>
+   <div class="row" style="margin-top:14px"><a class="btn" id="aiGo" href="https://claude.ai/new" target="_blank" rel="noopener">Zapytaj Claude</a><button class="btn alt" id="aiCopy" type="button">Kopiuj pytanie</button></div>
+   <p style="font-size:14px;color:var(--mute);margin:12px 0 0">Pytanie trafia do twojego konta Claude, nie do tej aplikacji. Odpowiedzi AI mogą zawierać błędy i nie zastępują specjalisty. W kryzysie użyj SOS.</p>
+  </div>
+  <div class="card">
+   <h3>Szybkie pytania</h3>
+   <div class="cards" id="aiQuick" style="grid-template-columns:minmax(0,1fr)"></div>
+   <h3 style="margin-top:18px">Ostatnio pytałam, pytałem</h3>
+   <ul class="plan" id="aiHist"></ul>
   </div>
  </div>
 </section>
@@ -766,6 +786,23 @@ function sPlay(k){sStop();try{ac=ac||new (window.AudioContext||window.webkitAudi
 $('#snd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.k===on?sStop():sPlay(b.dataset.k)});
 $('#vol').addEventListener('input',e=>{if(gain)gain.gain.value=+e.target.value});
 $('#sndStop').onclick=sStop;
+
+// zapytaj AI
+document.addEventListener('click',e=>{const a=e.target.closest('[data-tool]');if(a)showT(a.dataset.tool)});
+const quick=['Jak odróżnić zwykłe zmęczenie od wypalenia?','Co mogę zrobić, gdy czuję nadchodzące przeciążenie sensoryczne?','Jak odpoczywać, żeby naprawdę się zregenerować?','Proste, sycące posiłki na dni bez energii','Jak powiedzieć szefowi, że potrzebuję mniej bodźców w pracy?','Jak ułożyć wieczór, żeby łatwiej zasnąć?'];
+const aiHist=ls.get('aiHist',[]);
+function aiPrompt(){const q=$('#aiQ').value.trim();let t='Odpowiadaj po polsku, spokojnie, krótko i konkretnie, w prostych zdaniach. Jestem osobą, która radzi sobie ze stresem, wypaleniem i przeciążeniem sensorycznym (autyzm). Nie zastępujesz specjalisty; jeśli coś wymaga konsultacji, powiedz to.';
+ if($('#aiCtx').checked)t+=` Moje samopoczucie teraz: energia ${ck.e}/5 (${eL[ck.e-1]}), obciążenie bodźcami ${ck.b}/5 (${bL[ck.b-1]}).`;
+ return t+'\n\nMoje pytanie: '+q}
+function aiLink(){$('#aiGo').href='https://claude.ai/new?q='+encodeURIComponent(aiPrompt())}
+function drawAi(){$('#aiQuick').innerHTML=quick.map((q,i)=>`<button data-i="${i}" style="min-height:64px;font-size:17px">${q}</button>`).join('');
+ $('#aiHist').innerHTML=aiHist.length?aiHist.map((q,i)=>`<li style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(q)}</span><button class="small" data-h="${i}">Użyj</button></li>`).join(''):'<li style="grid-template-columns:1fr"><span style="color:var(--mute)">Tu pojawią się twoje pytania.</span></li>';aiLink()}
+$('#aiQuick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#aiQ').value=quick[+b.dataset.i];aiLink();$('#aiQ').focus()});
+$('#aiHist').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;$('#aiQ').value=aiHist[+b.dataset.h];aiLink()});
+$('#aiQ').addEventListener('input',aiLink);$('#aiCtx').addEventListener('change',aiLink);
+$('#aiGo').addEventListener('click',e=>{const q=$('#aiQ').value.trim();if(!q){e.preventDefault();toast('Najpierw wpisz pytanie');return}aiLink();if(!aiHist.includes(q)){aiHist.unshift(q);aiHist.splice(8);ls.set('aiHist',aiHist);setTimeout(drawAi,300)}});
+$('#aiCopy').onclick=async()=>{try{await navigator.clipboard.writeText(aiPrompt());toast('Skopiowano. Wklej w Claude')}catch(err){toast('Nie udało się skopiować')}};
+drawAi();
 
 // routing
 const views=['dzis','wiedza','cwiczenia','zywienie','narzedzia','ustawienia'];
