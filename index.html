@@ -128,7 +128,7 @@ textarea{min-height:88px;resize:vertical}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:160px;margin:10px 0 6px}
 .week div{display:flex;gap:3px;align-items:end;height:100%}
 .week i{flex:1;border-radius:6px 6px 2px 2px;background:var(--deep);min-height:4px}
-.week i+i{background:var(--acc)}
+.week i+i{background:var(--acc)}.week i+i+i{background:var(--mute)}
 .wkl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;text-align:center;font-size:13px;color:var(--mute)}
 .key{display:flex;gap:16px;font-size:14px;color:var(--mute);margin-top:8px}.key b{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--deep);margin-right:6px;vertical-align:-1px}.key span+span b{background:var(--acc)}
 .meter{height:20px;border-radius:999px;background:var(--soft);overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:var(--deep);border-radius:999px}
@@ -315,7 +315,7 @@ textarea{min-height:88px;resize:vertical}
  <div class="grid">
   <div class="card">
    <h2>Woda dziś</h2>
-   <p style="font-size:15px;color:var(--mute)">Dotknij szklanki, którą już wypiłaś lub wypiłeś.</p>
+   <p style="font-size:15px;color:var(--mute)">Dotknij szklanki, którą już wypiłaś.</p>
    <div class="water" id="water"></div>
    <p id="wTxt" style="margin:0"></p>
   </div>
@@ -374,7 +374,7 @@ textarea{min-height:88px;resize:vertical}
   <div class="card">
    <h2>Ostatnie 7 dni</h2>
    <div class="week" id="week"></div><div class="wkl" id="wkl"></div>
-   <div class="key"><span><b></b>Energia</span><span><b></b>Nastrój</span></div>
+   <div class="key"><span><b></b>Energia</span><span><b></b>Nastrój</span><span><b style="background:var(--mute)"></b>Sen</span></div>
    <p id="wkNote" style="margin:12px 0 0;font-size:15px"></p>
   </div>
   <div class="card">
@@ -382,9 +382,14 @@ textarea{min-height:88px;resize:vertical}
    <div class="lbl"><span>Nastrój</span><span id="mVal"></span></div>
    <div class="scale" id="sM"></div>
    <p style="font-size:15px;color:var(--mute);margin:0">Energię i bodźce bierzemy z ekranu Dziś.</p>
+   <p id="jSleep" style="font-size:15px;margin:10px 0 0"></p>
    <label class="fl" for="jNote">Co dziś pomogło, a co obciążyło?</label>
    <textarea id="jNote" placeholder="Kilka słów wystarczy"></textarea>
    <div class="row" style="margin-top:12px"><button class="btn" id="jSave">Zapisz wpis</button></div>
+  </div>
+  <div class="card" style="grid-column:1/-1">
+   <h2>Moje wpisy</h2>
+   <ul class="plan" id="jList"></ul>
   </div>
  </div>
 
@@ -395,7 +400,7 @@ textarea{min-height:88px;resize:vertical}
    <ul class="plan" id="eve"></ul>
   </div>
   <div class="card">
-   <h2>Jak spałaś, jak spałeś?</h2>
+   <h2>Jak spałaś?</h2>
    <label class="fl" for="sH">Godziny snu</label>
    <input class="inp" id="sH" type="number" min="0" max="14" step="0.5" inputmode="decimal">
    <div class="lbl" style="margin-top:12px"><span>Jakość snu</span><span id="sqVal"></span></div>
@@ -526,7 +531,7 @@ textarea{min-height:88px;resize:vertical}
   <div class="card">
    <h3>Szybkie pytania</h3>
    <div class="cards" id="aiQuick" style="grid-template-columns:minmax(0,1fr)"></div>
-   <h3 style="margin-top:18px">Ostatnio pytałam, pytałem</h3>
+   <h3 style="margin-top:18px">Ostatnio pytałam</h3>
    <ul class="plan" id="aiHist"></ul>
   </div>
  </div>
@@ -579,7 +584,7 @@ textarea{min-height:88px;resize:vertical}
 </form></dialog>
 <dialog id="bigCard"><div class="in" id="bigIn"><p id="bigTxt"></p></div></dialog>
 <dialog id="sos"><div class="in">
- <h2>Zatrzymaj się. Jesteś bezpieczna, jesteś bezpieczny.</h2>
+ <h2>Zatrzymaj się. Jesteś bezpieczna.</h2>
  <ol class="steps" style="margin:12px 0">
   <li><b>1</b><span>Zmniejsz bodźce: słuchawki, przygaś światło, odejdź od ludzi.</span></li>
   <li><b>2</b><span>Wydłuż wydech: wdech na 4, wydech na 6. Pięć razy.</span></li>
@@ -740,6 +745,7 @@ showT(ls.get('tool','dziennik'));
 // dziennik
 const jr=ls.get('journal',{});
 const jt=jr[today]||(jr[today]={});
+const qL=['bardzo źle','słabo','średnio','dobrze','świetnie'];
 const mL=['bardzo źle','słabo','tak sobie','dobrze','bardzo dobrze'];
 let mood=jt.m||3;
 function drawMood(){$('#sM').innerHTML=[1,2,3,4,5].map(n=>`<button aria-pressed="${mood===n}" data-n="${n}" aria-label="${mL[n-1]}">${n}</button>`).join('');$('#mVal').textContent=mL[mood-1]}
@@ -748,7 +754,10 @@ $('#jNote').value=jt.note||'';
 const dk=x=>x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate();
 const dn=['nd','pn','wt','śr','cz','pt','sb'];
 function drawWeek(){const days=[...Array(7)].map((_,i)=>{const x=new Date(d);x.setDate(d.getDate()-6+i);return x});
- $('#week').innerHTML=days.map(x=>{const r=jr[dk(x)]||{};return `<div title="${dk(x)}"><i style="height:${(r.e||0)*20}%"></i><i style="height:${(r.m||0)*20}%"></i></div>`}).join('');
+ $('#week').innerHTML=days.map(x=>{const r=jr[dk(x)]||{};return `<div title="${dk(x)}"><i style="height:${(r.e||0)*20}%"></i><i style="height:${(r.m||0)*20}%"></i><i style="height:${(r.sq||0)*20}%"></i></div>`}).join('');
+ const ent=Object.keys(jr).filter(k=>{const r=jr[k];return r.m||r.sh!=null||r.sq||r.note}).sort((a,b)=>{const p=x=>x.split('-').map(Number);const[a1,a2,a3]=p(a),[b1,b2,b3]=p(b);return (b1-a1)||(b2-a2)||(b3-a3)}).slice(0,14);
+ $('#jList').innerHTML=ent.length?ent.map(k=>{const r=jr[k],[y,mo,da]=k.split('-');return `<li style="grid-template-columns:70px minmax(0,1fr)"><time style="font-size:14px">${da}.${mo}</time><span>${[r.m?'nastrój '+r.m+'/5':'',r.e?'energia '+r.e+'/5':'',r.sh!=null&&r.sh!==''?'sen '+esc(r.sh)+' h':'',r.sq?'jakość snu '+r.sq+'/5':''].filter(Boolean).join(' · ')}${r.note?`<small style="display:block;color:var(--mute)">${esc(r.note)}</small>`:''}</span></li>`}).join(''):'<li style="grid-template-columns:1fr"><span style="color:var(--mute)">Brak wpisów.</span></li>';
+ const t=jr[today]||{};$('#jSleep').innerHTML=t.sh!=null&&t.sh!==''||t.sq?`Sen dziś: <b>${t.sh!=null&&t.sh!==''?esc(t.sh)+' h':'—'}</b>, jakość <b>${t.sq?qL[t.sq-1]:'—'}</b>. <a href="#narzedzia" data-tool="sen" style="color:var(--deep)">Zmień</a>`:'Jeszcze nie zapisałaś snu. <a href="#narzedzia" data-tool="sen" style="color:var(--deep)">Zapisz sen</a>';
  $('#wkl').innerHTML=days.map(x=>`<span>${dn[x.getDay()]}</span>`).join('');
  const rs=days.map(x=>jr[dk(x)]).filter(r=>r&&r.m);const low=rs.filter(r=>r.e<=2).length;
  $('#wkNote').textContent=rs.length<3?'Zapisuj wpisy przez kilka dni, a zobaczysz tu swoje wzorce.':low>=4?'Energia była niska w '+low+' z ostatnich dni. To może być sygnał przeciążenia: zaplanuj więcej odpoczynku i rozważ rozmowę ze specjalistą.':'Średni nastrój: '+(rs.reduce((a,r)=>a+r.m,0)/rs.length).toFixed(1)+' na 5.'}
@@ -761,12 +770,11 @@ day.eve=day.eve||[];
 function drawEve(){$('#eve').innerHTML=ev.map((x,i)=>{const on=day.eve.includes(i);return `<li class="${on?'done':''}" style="grid-template-columns:minmax(0,1fr) auto"><span>${x}</span><input type="checkbox" data-i="${i}" ${on?'checked':''} aria-label="${x}"></li>`}).join('')}
 $('#eve').addEventListener('change',e=>{const i=+e.target.dataset.i;day.eve=e.target.checked?[...day.eve,i]:day.eve.filter(x=>x!==i);saveDay();drawEve()});
 drawEve();
-const qL=['bardzo źle','słabo','średnio','dobrze','świetnie'];
 function drawSleep(){const q=jt.sq||0;$('#sQ').innerHTML=[1,2,3,4,5].map(n=>`<button aria-pressed="${q===n}" data-n="${n}" aria-label="${qL[n-1]}">${n}</button>`).join('');$('#sqVal').textContent=q?qL[q-1]:'';
  const h=jt.sh;$('#sleepTip').textContent=h==null||h===''?'':h<6?'Mniej niż 6 godzin: dziś zaplanuj lżejszy dzień i wcześniejsze wyciszenie.':h>10?'Długi sen bez wypoczęcia bywa znakiem przeciążenia. Obserwuj, czy się powtarza.':'Dobrze. Stała pora snu pomoże utrzymać ten rytm.'}
 $('#sH').value=jt.sh??'';
-$('#sH').addEventListener('change',e=>{jt.sh=e.target.value===''?null:+e.target.value;ls.set('journal',jr);drawSleep()});
-$('#sQ').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;jt.sq=+b.dataset.n;ls.set('journal',jr);drawSleep()});
+$('#sH').addEventListener('change',e=>{jt.sh=e.target.value===''?null:+e.target.value;ls.set('journal',jr);drawSleep();drawWeek()});
+$('#sQ').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;jt.sq=+b.dataset.n;ls.set('journal',jr);drawSleep();drawWeek()});
 drawSleep();
 
 // energia
@@ -885,7 +893,7 @@ drawMeds();
 document.addEventListener('click',e=>{const a=e.target.closest('[data-tool]');if(a)showT(a.dataset.tool)});
 const quick=['Jak odróżnić zwykłe zmęczenie od wypalenia?','Co mogę zrobić, gdy czuję nadchodzące przeciążenie sensoryczne?','Jak odpoczywać, żeby naprawdę się zregenerować?','Proste, sycące posiłki na dni bez energii','Jak powiedzieć szefowi, że potrzebuję mniej bodźców w pracy?','Jak ułożyć wieczór, żeby łatwiej zasnąć?'];
 const aiHist=ls.get('aiHist',[]);
-function aiPrompt(){const q=$('#aiQ').value.trim();let t='Odpowiadaj po polsku, spokojnie, krótko i konkretnie, w prostych zdaniach. Jestem osobą, która radzi sobie ze stresem, wypaleniem i przeciążeniem sensorycznym (autyzm). Nie zastępujesz specjalisty; jeśli coś wymaga konsultacji, powiedz to.';
+function aiPrompt(){const q=$('#aiQ').value.trim();let t='Odpowiadaj po polsku, spokojnie, krótko i konkretnie, w prostych zdaniach. Jestem osobą, która radzi sobie ze stresem, wypaleniem i przeciążeniem sensorycznym (autyzm). Zwracaj się do mnie w rodzaju żeńskim. Nie zastępujesz specjalisty; jeśli coś wymaga konsultacji, powiedz to.';
  if($('#aiCtx').checked)t+=` Moje samopoczucie teraz: energia ${ck.e}/5 (${eL[ck.e-1]}), obciążenie bodźcami ${ck.b}/5 (${bL[ck.b-1]}).`;
  return t+'\n\nMoje pytanie: '+q}
 function aiLink(){$('#aiGo').href='https://claude.ai/new?q='+encodeURIComponent(aiPrompt())}
