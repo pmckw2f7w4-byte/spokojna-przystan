@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spokojna przystań</title>
+<meta name="claude:search" content="Klikalny prototyp aplikacji mobilnej i tabletowej do radzenia sobie ze stresem, przeciążeniem i zmęczeniem. Ma ekran dnia z krótkim samopoczuciem, bazę wiedzy, ćwiczenia oddechowe z animowanym kołem, uziemienie krok po kroku, ruch, regulację sensoryczną i moduł żywienia z licznikiem wody, własną bazę wiedzy z dodawaniem i edycją tekstów, a także dziennik nastroju z wykresem tygodnia, sen, budżet energii, karty komunikacyjne, przygotowanie do zmian, plan bezpieczeństwa i generator szumów. Spokojne, stonowane kolory i tryb ograniczenia bodźców, w stylu aplikacji wellbeing.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Przystań">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2f5d62">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1ee,#141b1d);--card:light-dark(#ffffff,#1d2729);--ink:light-dark(#1d2b2e,#e6ecea);--mute:light-dark(#5a6b6e,#a3b2b1);
+--deep:light-dark(#2f5d62,#7fb3b0);--deepbg:light-dark(#2f5d62,#203538);--soft:light-dark(#dfe9e6,#243437);--acc:light-dark(#d9825b,#e9a07f);--line:light-dark(#d4ddda,#2c3a3c);
+--r:20px;--fs:1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(17px*var(--fs))/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(30px,6vw,42px)}h2{font-size:24px}h3{font-size:19px}
+p{margin:0 0 .8em}
+.app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100%}
+header{display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-left)) 12px max(16px,env(safe-area-inset-right));padding-top:max(12px,env(safe-area-inset-top));background:var(--deepbg);color:#f1f6f5}
+header b{font-size:20px;flex:1}
+.sos{background:var(--acc);color:#1d1410;border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:700}
+.ico{background:transparent;border:1.5px solid #ffffff55;color:#f1f6f5;border-radius:999px;min-height:44px;padding:0 14px}
+main{overflow-y:auto;padding:20px max(16px,env(safe-area-inset-right)) 32px max(16px,env(safe-area-inset-left))}
+.wrap{max-width:1100px;margin:0 auto}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;min-height:60px;color:var(--mute);text-decoration:none;font-size:14px}
+nav a svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav a[aria-current]{color:var(--deep);font-weight:700}
+nav .hide-nav{display:none}
+.gear{font-size:0;width:44px;padding:0;display:grid;place-items:center}.gear svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+@media(min-width:820px){
+ .app{grid-template-columns:200px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ header{grid-column:1/-1}
+ nav{grid-row:2;grid-column:1;display:flex;flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:16px 10px;gap:4px}
+ nav a{flex-direction:row;justify-content:flex-start;gap:12px;font-size:17px;padding:12px 14px;border-radius:14px}
+ nav a[aria-current]{background:var(--soft)}
+ nav .hide-nav{display:flex}.gear{display:none}
+ main{grid-row:2;grid-column:2;padding:28px 32px 40px}
+}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.card{background:var(--card);border-radius:var(--r);padding:20px;border:1px solid var(--line)}
+.lead{color:var(--mute);max-width:62ch}
+.hero{background:var(--deepbg);color:#f1f6f5;border-radius:var(--r);padding:24px;display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:center;margin-bottom:16px}
+.hero p{color:#cfe0dd}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:999px;border:0;background:var(--deep);color:var(--bg);font-weight:700;text-decoration:none}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.hero .btn{background:#f1f6f5;color:#1d2b2e}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+.scale button{min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-weight:700}
+.scale button[aria-pressed=true]{background:var(--deep);color:var(--bg);border-color:var(--deep)}
+.lbl{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.plan{list-style:none;margin:0;padding:0}
+.plan li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.plan li:last-child{border:0}
+.plan time{font-weight:700;color:var(--deep)}
+.plan input{width:26px;height:26px;accent-color:var(--deep)}
+.plan .done span{text-decoration:line-through;color:var(--mute)}
+.tag{display:inline-block;font-size:14px;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--ink)}
+details{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:0 20px;margin-bottom:12px}
+summary{list-style:none;cursor:pointer;padding:18px 0;display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:700;font-size:19px;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;color:var(--deep);line-height:1}
+details[open] summary::after{content:"–"}
+details div{padding-bottom:16px;max-width:68ch}
+details ul{padding-left:20px;margin:0 0 .8em}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:12px 0 18px}
+.tabs button{flex:none;min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card)}
+.tabs button[aria-selected=true]{background:var(--deep);color:var(--bg);border-color:var(--deep);font-weight:700}
+.ex{display:none}.ex.on{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
+.breath{display:grid;place-items:center;aspect-ratio:1;max-width:340px;width:100%;margin:0 auto;position:relative}
+.breath .ring{position:absolute;inset:0;border-radius:50%;background:var(--soft)}
+.breath .ball{width:40%;aspect-ratio:1;border-radius:50%;background:var(--deep);transition:transform 4s ease-in-out;transform:scale(1)}
+.breath .txt{position:absolute;text-align:center;color:var(--bg);font-weight:700;font-size:20px;pointer-events:none}
+.breath .txt small{display:block;font-size:15px;font-weight:400}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:14px}
+.steps li b{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--soft);font-size:22px;color:var(--deep)}
+.steps li.cur{background:var(--soft)}.steps li.cur b{background:var(--deep);color:var(--bg)}
+.steps li.past{opacity:.55}
+.tools{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+.tools label{display:flex;gap:10px;align-items:center;min-height:52px;padding:10px 14px;border-radius:14px;background:var(--bg);border:1.5px solid var(--line)}
+.tools input{width:22px;height:22px;accent-color:var(--deep)}
+.plate{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.bar{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:24px;border-radius:8px;background:var(--deep)}
+.water{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.water button{width:44px;height:52px;border-radius:8px 8px 14px 14px;border:2px solid var(--deep);background:transparent}
+.water button.f{background:var(--deep)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips span{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 14px;border-radius:999px;background:var(--soft)}
+.chips button{border:0;background:transparent;width:32px;height:32px;border-radius:50%;font-size:18px}
+.add{display:flex;gap:8px}
+.add input{flex:1;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);padding:8px 14px;font-size:16px}
+.note{font-size:14px;color:var(--mute);margin-top:20px;padding:14px 16px;border-radius:14px;background:var(--soft)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border:0}
+.set small{display:block;color:var(--mute)}
+.sw{appearance:none;width:56px;height:32px;border-radius:999px;background:var(--line);position:relative;flex:none;cursor:pointer}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.sw:checked{background:var(--deep)}.sw:checked::after{left:28px}
+dialog{border:0;border-radius:24px;padding:0;max-width:560px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0a1214aa}
+dialog .in{padding:24px}
+.tel{display:grid;gap:8px;margin:14px 0}
+.tel div{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:14px;background:var(--soft);flex-wrap:wrap}
+.tel b{font-size:20px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--deepbg);color:#f1f6f5;padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+textarea,.inp{width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);padding:10px 14px;font-size:16px;font:inherit}
+textarea{min-height:88px;resize:vertical}
+.fl{display:block;font-size:15px;color:var(--mute);margin:12px 0 4px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:160px;margin:10px 0 6px}
+.week div{display:flex;gap:3px;align-items:end;height:100%}
+.week i{flex:1;border-radius:6px 6px 2px 2px;background:var(--deep);min-height:4px}
+.week i+i{background:var(--acc)}
+.wkl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;text-align:center;font-size:13px;color:var(--mute)}
+.key{display:flex;gap:16px;font-size:14px;color:var(--mute);margin-top:8px}.key b{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--deep);margin-right:6px;vertical-align:-1px}.key span+span b{background:var(--acc)}
+.meter{height:20px;border-radius:999px;background:var(--soft);overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:var(--deep);border-radius:999px}
+.meter.over i{background:var(--acc)}
+.cost{display:flex;gap:6px}.cost button{min-width:44px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}.cost button[aria-pressed=true]{background:var(--deep);color:var(--bg);border-color:var(--deep)}
+.phr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.phr:last-child{border:0}
+.small{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-size:15px;flex:none}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))}
+.cards button{min-height:110px;border-radius:18px;border:0;background:var(--soft);font-size:19px;font-weight:700;padding:14px;text-align:left;display:flex;align-items:flex-end}
+.cards button:nth-child(3n+1){background:var(--deepbg);color:#f1f6f5}
+#bigCard{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;background:var(--deepbg);color:#fff}
+#bigCard .in{height:100%;display:grid;place-items:center;text-align:center;padding:32px}
+#bigCard p{font-size:clamp(40px,9vw,88px);line-height:1.1;font-weight:700;margin:0}
+.sounds{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+.sounds button{min-height:64px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);font-weight:700}
+.sounds button[aria-pressed=true]{background:var(--deep);color:var(--bg);border-color:var(--deep)}
+.vis{aspect-ratio:16/10;border-radius:var(--r);overflow:hidden;position:relative;background:linear-gradient(180deg,#9cc3c4,#2f5d62)}
+.vis span{position:absolute;border-radius:50%;width:70%;aspect-ratio:1;left:15%;top:20%;background:radial-gradient(circle,#ffffff55,#ffffff00 70%);animation:drift 14s ease-in-out infinite alternate}
+.vis span+span{width:50%;left:40%;top:40%;animation-duration:19s;animation-direction:alternate-reverse}
+.vis b{position:absolute;left:16px;bottom:14px;color:#fff;font-size:18px}
+@keyframes drift{to{transform:translate(-18%,-12%) scale(1.25)}}
+.calm .vis{background:#6f7d7f}
+
+/* tryb ograniczenia bodźców */
+.calm{--deep:light-dark(#4f5e60,#9aa8a8);--deepbg:light-dark(#4f5e60,#262e30);--acc:light-dark(#8a8a80,#a3a397);--soft:light-dark(#e6e8e6,#232a2b)}
+.calm *{transition:none!important;animation:none!important}
+.calm .hide-calm{display:none}
+.calm .card,.calm details{border-color:transparent}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header>
+ <b>Spokojna przystań</b>
+ <button class="ico" id="calmBtn" aria-pressed="false" title="Tryb ograniczenia bodźców">Mniej bodźców</button>
+ <a class="ico gear" href="#ustawienia" aria-label="Ustawienia"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></a>
+ <button class="sos" id="sosBtn">SOS</button>
+</header>
+
+<main><div class="wrap">
+
+<!-- DZIŚ -->
+<section class="view" id="v-dzis">
+ <div class="hero">
+  <div>
+   <h1 id="greet">Dzień dobry</h1>
+   <p>Jeden mały krok wystarczy. Nie musisz robić wszystkiego.</p>
+   <div class="row"><a class="btn" href="#cwiczenia" data-ex="oddech">Oddychaj ze mną, 2 min</a></div>
+  </div>
+  <div class="card" style="color:var(--ink)">
+   <h3>Jak się teraz czujesz?</h3>
+   <div class="lbl"><span>Energia</span><span id="eVal"></span></div>
+   <div class="scale" id="sE"></div>
+   <div class="lbl"><span>Obciążenie bodźcami</span><span id="bVal"></span></div>
+   <div class="scale" id="sB"></div>
+   <p id="tip" style="margin:0;font-size:15px"></p>
+  </div>
+ </div>
+ <div class="grid">
+  <div class="card">
+   <h2>Plan dnia</h2>
+   <p class="lead" style="font-size:15px">Przewidywalny rytm zmniejsza napięcie. Zaznacz, co już za tobą.</p>
+   <ul class="plan" id="plan"></ul>
+  </div>
+  <div class="card">
+   <h2>Na teraz</h2>
+   <div class="plan">
+    <a class="set" href="#cwiczenia" data-ex="uziemienie" style="color:inherit;text-decoration:none"><span><b>Uziemienie 5-4-3-2-1</b><small>Gdy myśli pędzą, 3 min</small></span><span class="tag">Start</span></a>
+    <a class="set" href="#cwiczenia" data-ex="sensoryka" style="color:inherit;text-decoration:none"><span><b>Moja skrzynka sensoryczna</b><small>Co dziś pomaga ciału</small></span><span class="tag">Otwórz</span></a>
+    <a class="set" href="#zywienie" style="color:inherit;text-decoration:none"><span><b>Woda i posiłki</b><small id="foodSum">0 z 8 szklanek</small></span><span class="tag">Zobacz</span></a>
+    <a class="set" href="#wiedza" style="color:inherit;text-decoration:none"><span><b>Stres czy wypalenie?</b><small>Krótko o różnicach, 4 min czytania</small></span><span class="tag">Czytaj</span></a>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- WIEDZA -->
+<section class="view" id="v-wiedza">
+ <h1>Wiedza</h1>
+ <p class="lead">Krótkie, rzeczowe teksty. Każdy da się przeczytać w kilka minut i wrócić do niego później.</p>
+ <div class="row" style="margin:14px 0 10px;align-items:center">
+  <input class="inp" id="kbQ" type="search" placeholder="Szukaj w wiedzy" aria-label="Szukaj" style="flex:1 1 220px;width:auto">
+  <button class="btn" id="kbAdd">Dodaj informację</button>
+ </div>
+ <div class="tabs" id="kbCats" style="margin-top:0"></div>
+ <div id="kb"></div>
+ <p id="kbEmpty" class="lead" hidden>Nic tu nie pasuje. Zmień wyszukiwanie albo dodaj własną informację.</p>
+ <button class="small" id="kbReset" style="margin-top:8px">Przywróć teksty startowe</button>
+</section>
+
+<!-- ĆWICZENIA -->
+<section class="view" id="v-cwiczenia">
+ <h1>Ćwiczenia</h1>
+ <p class="lead">Wybierz jedno. Każde ćwiczenie ma stały przebieg i możesz je przerwać w dowolnym momencie.</p>
+ <div class="tabs" role="tablist" id="exTabs">
+  <button role="tab" data-t="oddech">Oddech</button>
+  <button role="tab" data-t="uziemienie">Uziemienie</button>
+  <button role="tab" data-t="ruch">Ruch</button>
+  <button role="tab" data-t="sensoryka">Sensoryka</button>
+ </div>
+
+ <div class="ex" id="ex-oddech">
+  <div class="card">
+   <div class="breath"><div class="ring"></div><div class="ball" id="ball"></div><div class="txt" id="bTxt">Gotowe?<small>naciśnij Start</small></div></div>
+  </div>
+  <div class="card">
+   <h2>Spokojny oddech</h2>
+   <p>Wydech dłuższy niż wdech uspokaja układ nerwowy. Oddychaj nosem, bez wysiłku.</p>
+   <label for="bMode" style="font-size:15px;color:var(--mute)">Rytm</label>
+   <select id="bMode" style="display:block;width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);padding:8px 12px;margin:4px 0 14px">
+    <option value="4,0,6,0">4 wdech, 6 wydech (wyciszenie)</option>
+    <option value="4,4,4,4">Oddech w kwadracie 4-4-4-4</option>
+    <option value="4,7,8,0">4-7-8 (przed snem)</option>
+   </select>
+   <label for="bLen" style="font-size:15px;color:var(--mute)">Czas</label>
+   <select id="bLen" style="display:block;width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);padding:8px 12px;margin:4px 0 14px">
+    <option value="60">1 minuta</option><option value="120" selected>2 minuty</option><option value="300">5 minut</option>
+   </select>
+   <div class="row"><button class="btn" id="bStart">Start</button><button class="btn alt" id="bStop">Stop</button></div>
+   <p style="margin-top:12px;font-size:15px;color:var(--mute)">Jeśli kręci się w głowie, wróć do zwykłego oddechu.</p>
+  </div>
+ </div>
+
+ <div class="ex" id="ex-uziemienie">
+  <div class="card">
+   <h2>Uziemienie 5-4-3-2-1</h2>
+   <p>Przenosi uwagę z myśli do zmysłów. Nazwij w myślach albo na głos:</p>
+   <ol class="steps" id="gSteps"></ol>
+  </div>
+  <div class="card">
+   <h3 id="gHead">Krok 1 z 5</h3>
+   <p id="gHint" style="font-size:20px"></p>
+   <div class="row"><button class="btn alt" id="gPrev">Wstecz</button><button class="btn" id="gNext">Dalej</button></div>
+   <p style="margin-top:14px;font-size:15px;color:var(--mute)">Jeśli któryś zmysł jest teraz przeciążony, pomiń go. To w porządku.</p>
+  </div>
+ </div>
+
+ <div class="ex" id="ex-ruch">
+  <div class="card">
+   <h2>3 minuty ruchu</h2>
+   <p>Łagodne rozluźnienie, na siedząco albo na stojąco. Bez bólu.</p>
+   <ol class="steps" id="mSteps"></ol>
+   <div class="row" style="margin-top:12px"><button class="btn" id="mStart">Start</button><button class="btn alt" id="mStop">Stop</button></div>
+  </div>
+  <div class="card">
+   <h3>Inne sposoby na ruch</h3>
+   <ul style="padding-left:20px;margin:0">
+    <li>Spacer 10 minut, najlepiej tą samą, znaną trasą</li>
+    <li>Kołysanie się albo bujanie, jeśli to cię reguluje</li>
+    <li>Mocny docisk: dłonie o ścianę przez 10 sekund, 5 razy</li>
+    <li>Strząśnij ręce i nogi przez 30 sekund</li>
+    <li>Rozciąganie przed snem z wolnym oddechem</li>
+   </ul>
+  </div>
+ </div>
+
+ <div class="ex" id="ex-sensoryka">
+  <div class="card">
+   <h2>Moja skrzynka sensoryczna</h2>
+   <p>Zaznacz, co ci pomaga. Lista zapamiętuje się na tym urządzeniu i pojawi się w trybie SOS.</p>
+   <div class="tools" id="tools"></div>
+  </div>
+  <div class="card">
+   <h3>Sygnały przeciążenia</h3>
+   <p>Rozpoznanie ich wcześnie daje czas na reakcję, zanim przyjdzie meltdown albo shutdown.</p>
+   <ul style="padding-left:20px">
+    <li>Dźwięki wydają się głośniejsze niż zwykle</li>
+    <li>Światło razi, ubranie drapie</li>
+    <li>Trudno znaleźć słowa albo odpowiadać</li>
+    <li>Rośnie drażliwość albo potrzeba ucieczki</li>
+   </ul>
+   <p><b>Co wtedy:</b> zmniejsz wejście (słuchawki, ciemniej, mniej ludzi), daj ciału docisk lub ruch, odłóż decyzje na później.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ŻYWIENIE -->
+<section class="view" id="v-zywienie">
+ <h1>Żywienie</h1>
+ <p class="lead">Regularne jedzenie stabilizuje energię i nastrój. Tu nie ma diet ani liczenia kalorii, tylko proste podpowiedzi.</p>
+ <div class="grid">
+  <div class="card">
+   <h2>Woda dziś</h2>
+   <p style="font-size:15px;color:var(--mute)">Dotknij szklanki, którą już wypiłaś lub wypiłeś.</p>
+   <div class="water" id="water"></div>
+   <p id="wTxt" style="margin:0"></p>
+  </div>
+  <div class="card">
+   <h2>Posiłki dziś</h2>
+   <ul class="plan" id="meals"></ul>
+  </div>
+  <div class="card">
+   <h2>Talerz na spokojny dzień</h2>
+   <div class="plate">
+    <div class="bar"><span>Warzywa, owoce</span><i style="width:50%"></i></div>
+    <div class="bar"><span>Węglowodany pełnoziarniste</span><i style="width:25%;opacity:.75"></i></div>
+    <div class="bar"><span>Białko</span><i style="width:25%;opacity:.55"></i></div>
+   </div>
+   <p style="margin-top:12px">Dodaj trochę zdrowego tłuszczu: orzechy, oliwę, awokado. Jedz co 3–4 godziny, żeby uniknąć spadków energii.</p>
+  </div>
+  <div class="card">
+   <h2>Moje bezpieczne jedzenie</h2>
+   <p style="font-size:15px">Produkty, które zawsze zjesz, nawet w gorszy dzień. Dobrze mieć je w domu.</p>
+   <div class="chips" id="safe"></div>
+   <form class="add" id="safeF"><input id="safeIn" placeholder="np. owsianka" aria-label="Dodaj produkt"><button class="btn" type="submit">Dodaj</button></form>
+  </div>
+ </div>
+ <h2 style="margin-top:28px">Gdy brakuje sił na gotowanie</h2>
+ <div id="lowE"></div>
+ <details><summary>Wrażliwość na smak, zapach i konsystencję</summary><div>
+  <p>Wybiórczość jedzenia u osób autystycznych często wynika z odbioru zmysłowego, a nie z kaprysu.</p>
+  <ul><li>Nowe produkty wprowadzaj obok znanych, w małej ilości, bez presji.</li>
+  <li>Oddziel składniki na talerzu, jeśli mieszanie przeszkadza.</li>
+  <li>Stała marka i forma produktu daje przewidywalność.</li>
+  <li>Przy bardzo wąskiej liście produktów lub spadku wagi warto skonsultować się z dietetykiem.</li></ul>
+ </div></details>
+ <details><summary>Kofeina, cukier i sen</summary><div>
+  <p>Pod wpływem stresu łatwo sięgać po kawę i słodycze. Dają szybki zastrzyk, a potem spadek energii.</p>
+  <ul><li>Ostatnia kawa najlepiej do około 14:00.</li><li>Słodkie łącz z białkiem lub orzechami.</li><li>Na wieczór: ciepły napar, banan, jogurt.</li></ul>
+ </div></details>
+</section>
+
+<!-- NARZĘDZIA -->
+<section class="view" id="v-narzedzia">
+ <h1>Narzędzia</h1>
+ <p class="lead">Rzeczy na co dzień i na trudniejsze chwile. Wszystko zapisuje się na tym urządzeniu.</p>
+ <div class="tabs" role="tablist" id="tTabs">
+  <button role="tab" data-t="dziennik">Dziennik</button>
+  <button role="tab" data-t="sen">Sen</button>
+  <button role="tab" data-t="energia">Energia i granice</button>
+  <button role="tab" data-t="karty">Karty</button>
+  <button role="tab" data-t="zmiany">Zmiany</button>
+  <button role="tab" data-t="plan">Plan bezpieczeństwa</button>
+  <button role="tab" data-t="dzwieki">Dźwięki</button>
+ </div>
+
+ <div class="ex" id="t-dziennik">
+  <div class="card">
+   <h2>Ostatnie 7 dni</h2>
+   <div class="week" id="week"></div><div class="wkl" id="wkl"></div>
+   <div class="key"><span><b></b>Energia</span><span><b></b>Nastrój</span></div>
+   <p id="wkNote" style="margin:12px 0 0;font-size:15px"></p>
+  </div>
+  <div class="card">
+   <h2>Wpis na dziś</h2>
+   <div class="lbl"><span>Nastrój</span><span id="mVal"></span></div>
+   <div class="scale" id="sM"></div>
+   <p style="font-size:15px;color:var(--mute);margin:0">Energię i bodźce bierzemy z ekranu Dziś.</p>
+   <label class="fl" for="jNote">Co dziś pomogło, a co obciążyło?</label>
+   <textarea id="jNote" placeholder="Kilka słów wystarczy"></textarea>
+   <div class="row" style="margin-top:12px"><button class="btn" id="jSave">Zapisz wpis</button></div>
+  </div>
+ </div>
+
+ <div class="ex" id="t-sen">
+  <div class="card">
+   <h2>Wieczorna rutyna</h2>
+   <p style="font-size:15px">Te same kroki w tej samej kolejności dają ciału sygnał, że czas zwolnić.</p>
+   <ul class="plan" id="eve"></ul>
+  </div>
+  <div class="card">
+   <h2>Jak spałaś, jak spałeś?</h2>
+   <label class="fl" for="sH">Godziny snu</label>
+   <input class="inp" id="sH" type="number" min="0" max="14" step="0.5" inputmode="decimal">
+   <div class="lbl" style="margin-top:12px"><span>Jakość snu</span><span id="sqVal"></span></div>
+   <div class="scale" id="sQ"></div>
+   <p id="sleepTip" style="font-size:15px;margin:0"></p>
+   <details style="margin:14px 0 0;background:var(--bg)"><summary>Higiena snu w skrócie</summary><div><ul><li>Stała pora wstawania, także w weekend.</li><li>Godzina przed snem bez ekranów albo z filtrem i niską jasnością.</li><li>Chłodna, ciemna sypialnia; zatyczki lub opaska, jeśli bodźce przeszkadzają.</li><li>Nie leż długo bez snu: po 20 minutach wstań i zrób coś spokojnego.</li></ul></div></details>
+  </div>
+ </div>
+
+ <div class="ex" id="t-energia">
+  <div class="card">
+   <h2>Budżet energii na dziś</h2>
+   <p style="font-size:15px">Masz <b id="bud">10</b> punktów. Każdemu zadaniu nadaj koszt od 1 do 3.</p>
+   <div class="meter" id="meter"><i></i></div>
+   <p id="budTxt" style="font-size:15px"></p>
+   <ul class="plan" id="tasks"></ul>
+   <form id="taskF" style="margin-top:10px">
+    <div class="add"><input id="taskIn" placeholder="np. spotkanie zespołu" aria-label="Nowe zadanie"></div>
+    <div class="row" style="margin-top:8px;align-items:center"><span style="font-size:15px;color:var(--mute)">Koszt</span><div class="cost" id="costSel"><button type="button" data-c="1" aria-pressed="true">1</button><button type="button" data-c="2">2</button><button type="button" data-c="3">3</button></div><button class="btn" type="submit">Dodaj</button></div>
+   </form>
+  </div>
+  <div class="card">
+   <h2>Zdania na stawianie granic</h2>
+   <p style="font-size:15px">Gotowe sformułowania, kiedy trudno znaleźć słowa. Skopiuj i wklej do wiadomości.</p>
+   <div id="phr"></div>
+  </div>
+ </div>
+
+ <div class="ex" id="t-karty">
+  <div class="card" style="grid-column:1/-1">
+   <h2>Karty komunikacyjne</h2>
+   <p style="font-size:15px">Dotknij karty, żeby pokazać ją na całym ekranie. Przydaje się, gdy mowa jest trudna.</p>
+   <div class="cards" id="cards"></div>
+   <form class="add" id="cardF" style="margin-top:14px"><input id="cardIn" placeholder="Twoja karta, np. Zadzwoń do Ani" aria-label="Nowa karta"><button class="btn" type="submit">Dodaj</button></form>
+  </div>
+ </div>
+
+ <div class="ex" id="t-zmiany">
+  <div class="card">
+   <h2>Przygotuj się na zmianę</h2>
+   <p style="font-size:15px">Wybierz sytuację i przejdź ją krok po kroku przed czasem. Możesz dopisać własne kroki.</p>
+   <label class="fl" for="scSel">Sytuacja</label>
+   <select class="inp" id="scSel"></select>
+   <ul class="plan" id="scSteps" style="margin-top:10px"></ul>
+   <form class="add" id="scF"><input id="scIn" placeholder="Dodaj krok" aria-label="Nowy krok"><button class="btn" type="submit">Dodaj</button></form>
+  </div>
+  <div class="card">
+   <h3>Co jeszcze pomaga</h3>
+   <ul style="padding-left:20px;margin:0">
+    <li>Zdjęcia miejsca albo wirtualny spacer przed wizytą</li>
+    <li>Plan B na wypadek opóźnienia lub zmiany</li>
+    <li>Spakowana torba sensoryczna: słuchawki, woda, przekąska, gniotek</li>
+    <li>Czas na odpoczynek zaplanowany zaraz po wydarzeniu</li>
+   </ul>
+  </div>
+ </div>
+
+ <div class="ex" id="t-plan">
+  <div class="card">
+   <h2>Mój plan bezpieczeństwa</h2>
+   <p style="font-size:15px">Wypełnij go w spokojnym momencie, najlepiej razem z zaufaną osobą lub terapeutą. Pojawi się w SOS.</p>
+   <form id="sp"></form>
+   <p style="font-size:14px;color:var(--mute);margin:10px 0 0" id="spSaved"></p>
+  </div>
+  <div class="card">
+   <h3>Numery zawsze pod ręką</h3>
+   <div class="tel">
+    <div><span>Numer alarmowy</span><b>112</b></div>
+    <div><span>Kryzysowy Telefon Zaufania</span><b>116 123</b></div>
+    <div><span>Centrum Wsparcia, całodobowo</span><b>800 70 2222</b></div>
+   </div>
+   <p style="font-size:15px">Plan nie zastępuje pomocy specjalisty. Jeśli myślisz o zrobieniu sobie krzywdy, zadzwoń teraz.</p>
+  </div>
+ </div>
+
+ <div class="ex" id="t-dzwieki">
+  <div class="card">
+   <div class="vis hide-calm" id="vis"><span></span><span></span><b id="visTxt">Wybierz dźwięk</b></div>
+  </div>
+  <div class="card">
+   <h2>Dźwięki wyciszające</h2>
+   <p style="font-size:15px">Szum zagłusza drażniące odgłosy tła. Ustaw cicho i używaj w słuchawkach.</p>
+   <div class="sounds" id="snd"></div>
+   <label class="fl" for="vol">Głośność</label>
+   <input id="vol" type="range" min="0" max="1" step="0.05" value="0.4" style="width:100%;accent-color:var(--deep);min-height:44px">
+   <label class="fl" for="sTimer">Wyłącz po</label>
+   <select class="inp" id="sTimer"><option value="0">bez limitu</option><option value="600">10 minutach</option><option value="1800" selected>30 minutach</option><option value="3600">godzinie</option></select>
+   <div class="row" style="margin-top:12px"><button class="btn alt" id="sndStop">Zatrzymaj</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- USTAWIENIA -->
+<section class="view" id="v-ustawienia">
+ <h1>Ustawienia</h1>
+ <div class="card" style="max-width:680px">
+  <label class="set"><span><b>Tryb ograniczenia bodźców</b><small>Stonowane kolory, bez animacji, bez ozdobników</small></span><input type="checkbox" class="sw" id="optCalm"></label>
+  <label class="set"><span><b>Większy tekst</b><small>Powiększa czcionkę w całej aplikacji</small></span><input type="checkbox" class="sw" id="optBig"></label>
+  <label class="set"><span><b>Ciemny motyw</b><small>Mniej światła wieczorem</small></span><input type="checkbox" class="sw" id="optDark"></label>
+  <label class="set"><span><b>Przypomnienia o przerwach</b><small>W pełnej wersji: delikatne powiadomienie co 90 min</small></span><input type="checkbox" class="sw" id="optRem"></label>
+ </div>
+ <p class="note" style="max-width:680px">Prototyp. Dane zapisują się tylko na tym urządzeniu. Treści mają charakter edukacyjny i nie zastępują porady lekarza, psychologa, psychoterapeuty ani dietetyka.</p>
+</section>
+
+<p class="note">Treści w aplikacji mają charakter wspierający i edukacyjny. Nie zastępują diagnozy ani porady specjalisty. W kryzysie użyj przycisku SOS.</p>
+</div></main>
+
+<nav id="nav">
+ <a href="#dzis"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Dziś</a>
+ <a href="#wiedza"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></svg>Wiedza</a>
+ <a href="#cwiczenia"><svg viewBox="0 0 24 24"><path d="M3 12c3-6 6-6 9 0s6 6 9 0"/><path d="M3 18c3-4 6-4 9 0s6 4 9 0" opacity=".5"/></svg>Ćwiczenia</a>
+ <a href="#zywienie"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.5"/><path d="M12 2v3"/></svg>Żywienie</a>
+ <a href="#narzedzia"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Narzędzia</a>
+ <a href="#ustawienia" class="hide-nav"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>Ustawienia</a>
+</nav>
+</div>
+
+<dialog id="kbDlg"><form class="in" id="kbF">
+ <h2 id="kbH">Nowa informacja</h2>
+ <label class="fl" for="kbT">Tytuł</label><input class="inp" id="kbT" required>
+ <label class="fl" for="kbC">Kategoria</label><select class="inp" id="kbC"></select>
+ <label class="fl" for="kbB">Treść</label><textarea id="kbB" style="min-height:200px" placeholder="Pusty wiersz zaczyna nowy akapit. Wiersz zaczynający się od myślnika staje się punktem listy."></textarea>
+ <label class="fl" for="kbS">Źródło (opcjonalnie)</label><input class="inp" id="kbS" placeholder="np. WHO, ICD-11">
+ <div class="row" style="margin-top:16px"><button class="btn" type="submit">Zapisz</button><button class="btn alt" type="button" id="kbCancel">Anuluj</button><button class="small" type="button" id="kbDel" style="margin-left:auto;min-height:48px">Usuń</button></div>
+</form></dialog>
+<dialog id="bigCard"><div class="in" id="bigIn"><p id="bigTxt"></p></div></dialog>
+<dialog id="sos"><div class="in">
+ <h2>Zatrzymaj się. Jesteś bezpieczna, jesteś bezpieczny.</h2>
+ <ol class="steps" style="margin:12px 0">
+  <li><b>1</b><span>Zmniejsz bodźce: słuchawki, przygaś światło, odejdź od ludzi.</span></li>
+  <li><b>2</b><span>Wydłuż wydech: wdech na 4, wydech na 6. Pięć razy.</span></li>
+  <li><b>3</b><span>Poczuj stopy na podłodze i ciężar ciała.</span></li>
+ </ol>
+ <p id="sosTools" style="font-size:15px"></p>
+ <div id="sosPlan" style="font-size:15px"></div>
+ <h3>Jeśli grozi ci niebezpieczeństwo albo myślisz o zrobieniu sobie krzywdy</h3>
+ <div class="tel">
+  <div><span>Numer alarmowy</span><b>112</b></div>
+  <div><span>Kryzysowy Telefon Zaufania</span><b>116 123</b></div>
+  <div><span>Centrum Wsparcia, całodobowo</span><b>800 70 2222</b></div>
+ </div>
+ <div class="row"><button class="btn" id="sosBreath">Oddychaj ze mną</button><button class="btn alt" id="sosClose">Zamknij</button></div>
+</div></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ls={get(k,d){try{const v=localStorage.getItem('sp_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sp_'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const d=new Date(),today=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const day=ls.get('day',{});if(day.date!==today){day.date=today;day.plan=[];day.meals=[];day.water=0;ls.set('day',day)}
+const saveDay=()=>ls.set('day',day);
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)};
+
+// powitanie
+const h=d.getHours();$('#greet').textContent=h<12?'Dzień dobry':h<18?'Dobre popołudnie':'Dobry wieczór';
+
+// samopoczucie
+const ck=ls.get('ck',{e:3,b:3});
+const tips={low:'Niska energia i dużo bodźców: wybierz ciszę i coś do picia. Ćwiczenia mogą poczekać.',hiB:'Dużo bodźców: spróbuj skrzynki sensorycznej albo 2 minut oddechu w cichym miejscu.',lowE:'Mało energii: zjedz coś prostego z listy bezpiecznego jedzenia i zrób krótką przerwę.',ok:'Dobry moment na krótki spacer albo 3 minuty ruchu.'};
+const eL=['bardzo mało','mało','średnio','dobrze','dużo'],bL=['spokój','mało','średnio','dużo','za dużo'];
+function scale(id,key,labels,out){$(id).innerHTML=[1,2,3,4,5].map(n=>`<button aria-pressed="${ck[key]===n}" data-n="${n}" aria-label="${labels[n-1]}">${n}</button>`).join('');$(out).textContent=labels[ck[key]-1]}
+function drawCk(){scale('#sE','e',eL,'#eVal');scale('#sB','b',bL,'#bVal');$('#tip').textContent=ck.e<=2&&ck.b>=4?tips.low:ck.b>=4?tips.hiB:ck.e<=2?tips.lowE:tips.ok}
+['#sE','#sB'].forEach((id,i)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ck[i?'b':'e']=+b.dataset.n;ls.set('ck',ck);drawCk()}));
+drawCk();
+
+// plan dnia
+const plan=[['7:30','Pobudka, szklanka wody'],['8:00','Śniadanie'],['10:30','Przerwa: 2 min oddechu'],['13:00','Obiad'],['15:00','Spacer lub ruch, 10 min'],['18:30','Kolacja'],['21:30','Wyciszenie bez ekranów']];
+function drawPlan(){$('#plan').innerHTML=plan.map((p,i)=>{const on=day.plan.includes(i);return `<li class="${on?'done':''}"><time>${p[0]}</time><span>${p[1]}</span><input type="checkbox" data-i="${i}" ${on?'checked':''} aria-label="${p[1]}"></li>`}).join('')}
+$('#plan').addEventListener('change',e=>{const i=+e.target.dataset.i;day.plan=e.target.checked?[...day.plan,i]:day.plan.filter(x=>x!==i);saveDay();drawPlan()});
+drawPlan();
+
+// wiedza
+const kb=[
+['Stres, przeciążenie i wypalenie: czym się różnią','<p><b>Stres</b> to reakcja na wymagania. Krótkotrwały mobilizuje, długotrwały wyczerpuje.</p><p><b>Wypalenie zawodowe</b> to stan po długim, niezaradzonym stresie w pracy. WHO opisuje trzy objawy: wyczerpanie energii, dystans lub cynizm wobec pracy i spadek skuteczności.</p><p>Stres to zwykle „za dużo”, wypalenie to „już nic”. Przy wypaleniu sam urlop często nie wystarcza i potrzebna jest zmiana warunków.</p>'],
+['Autystyczne wypalenie','<p>Opisywane przez osoby autystyczne jako długotrwałe wyczerpanie, utrata umiejętności (np. mowy, organizacji) i mniejsza tolerancja bodźców.</p><p>Częste przyczyny: długie maskowanie, nadmiar bodźców, zmiany bez przygotowania, brak czasu na regenerację.</p><ul><li>Ogranicz maskowanie tam, gdzie to bezpieczne.</li><li>Zmniejsz liczbę zobowiązań i bodźców.</li><li>Daj sobie czas na zainteresowania i stymowanie.</li><li>Odpoczynek liczy się w tygodniach, nie dniach.</li></ul>'],
+['Meltdown i shutdown','<p><b>Meltdown</b> to wybuch przy przeciążeniu: płacz, krzyk, potrzeba ucieczki. <b>Shutdown</b> to „wyłączenie”: brak słów, zastygnięcie, wycofanie.</p><p>Oba to reakcje układu nerwowego, nie zachowanie na pokaz. Pomaga: mniej bodźców, mniej słów, bezpieczne miejsce, czas.</p><p>Po epizodzie potrzebny jest odpoczynek, nie rozmowa o tym, co się stało.</p>'],
+['Budżet energii','<p>Każdy dzień zaczynasz z określoną ilością energii. Rozmowy, hałas, dojazdy i decyzje ją zużywają, a cisza, sen i ulubione zajęcia ją odnawiają.</p><ul><li>Zaplanuj rano 1–2 najważniejsze rzeczy.</li><li>Po trudnym zadaniu wpisz przerwę.</li><li>Zostaw zapas na niespodzianki.</li></ul>'],
+['Sygnały ostrzegawcze','<ul><li>Sen nie przynosi odpoczynku.</li><li>Rzeczy, które cieszyły, przestają cieszyć.</li><li>Częstsze bóle głowy, brzucha, infekcje.</li><li>Większa drażliwość albo odrętwienie.</li><li>Trudności z koncentracją i pamięcią.</li></ul><p>Kilka takich sygnałów przez ponad dwa tygodnie to dobry powód, by porozmawiać ze specjalistą.</p>'],
+['Kiedy i gdzie szukać pomocy','<p>Zacznij od lekarza rodzinnego, psychologa albo psychiatry. Do psychiatry w Polsce nie potrzeba skierowania.</p><p>W nagłym zagrożeniu życia dzwoń pod <b>112</b>. Wsparcie w kryzysie emocjonalnym: <b>116 123</b> oraz <b>800 70 2222</b>.</p>']
+];
+const cats=['Stres','Wypalenie','Autyzm','Ciało i zdrowie','Pomoc','Inne'];
+const kbCat=['Wypalenie','Autyzm','Autyzm','Stres','Stres','Pomoc'];
+const seed=()=>kb.map((k,i)=>({id:'s'+i,t:k[0],c:kbCat[i],h:k[1]}));
+let arts=ls.get('kb',null)||seed(),kbF='Wszystkie',kbEd=null;
+const saveKb=()=>ls.set('kb',arts);
+const toText=h=>h.replace(/<li>/g,'- ').replace(/<\/(p|li)>/g,'\n').replace(/<\/?(ul|ol)>/g,'\n').replace(/<[^>]+>/g,'').replace(/\n{3,}/g,'\n\n').trim();
+const toHtml=t=>t.split(/\n\s*\n/).map(b=>{const ls2=b.split('\n');return ls2.every(l=>/^\s*[-•]/.test(l))?'<ul>'+ls2.map(l=>'<li>'+esc(l.replace(/^\s*[-•]\s*/,''))+'</li>').join('')+'</ul>':'<p>'+esc(b).replace(/\n/g,'<br>')+'</p>'}).join('');
+$('#kbC').innerHTML=cats.map(c=>`<option>${c}</option>`).join('');
+function drawKb(){const q=$('#kbQ').value.trim().toLowerCase();
+ $('#kbCats').innerHTML=['Wszystkie',...cats].map(c=>`<button role="tab" aria-selected="${c===kbF}" data-c="${c}">${c}</button>`).join('');
+ const list=arts.filter(a=>(kbF==='Wszystkie'||a.c===kbF)&&(!q||(a.t+' '+(a.b||toText(a.h||''))).toLowerCase().includes(q)));
+ $('#kbEmpty').hidden=list.length>0;
+ $('#kb').innerHTML=list.map(a=>`<details><summary><span>${esc(a.t)} <span class="tag" style="font-weight:400;margin-left:6px">${esc(a.c)}</span>${a.own?' <span class="tag" style="font-weight:400">moje</span>':''}</span></summary><div>${a.b!=null?toHtml(a.b):a.h}${a.s?`<p style="font-size:14px;color:var(--mute)">Źródło: ${esc(a.s)}</p>`:''}<div class="row"><button class="small" data-ed="${a.id}">Edytuj</button></div></div></details>`).join('')}
+function openKb(id){kbEd=id;const a=arts.find(x=>x.id===id);$('#kbH').textContent=a?'Edytuj informację':'Nowa informacja';$('#kbT').value=a?a.t:'';$('#kbC').value=a?a.c:(kbF!=='Wszystkie'?kbF:'Stres');$('#kbB').value=a?(a.b!=null?a.b:toText(a.h)):'';$('#kbS').value=a&&a.s||'';$('#kbDel').hidden=!a;$('#kbDel').textContent='Usuń';$('#kbDlg').showModal()}
+$('#kbAdd').onclick=()=>openKb(null);
+$('#kbCancel').onclick=()=>$('#kbDlg').close();
+$('#kb').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(b)openKb(b.dataset.ed)});
+$('#kbCats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kbF=b.dataset.c;drawKb()});
+$('#kbQ').addEventListener('input',drawKb);
+$('#kbF').addEventListener('submit',e=>{e.preventDefault();const v={t:$('#kbT').value.trim(),c:$('#kbC').value,b:$('#kbB').value.trim(),s:$('#kbS').value.trim()};if(!v.t)return;
+ const a=arts.find(x=>x.id===kbEd);if(a){Object.assign(a,v);delete a.h}else arts.unshift({id:'u'+Date.now(),own:true,...v});saveKb();$('#kbDlg').close();drawKb();toast('Zapisano')});
+$('#kbDel').onclick=()=>{const b=$('#kbDel');if(b.textContent==='Usuń'){b.textContent='Na pewno usunąć?';return}arts=arts.filter(x=>x.id!==kbEd);saveKb();$('#kbDlg').close();drawKb();toast('Usunięto')};
+$('#kbReset').onclick=()=>{const own=arts.filter(a=>a.own);arts=[...own,...seed()];saveKb();drawKb();toast('Przywrócono teksty startowe, twoje zostały')};
+drawKb();
+
+// zakładki ćwiczeń
+function showEx(t){$$('#exTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('#v-cwiczenia .ex').forEach(x=>x.classList.toggle('on',x.id==='ex-'+t));ls.set('ex',t)}
+$('#exTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showEx(b.dataset.t)});
+showEx(ls.get('ex','oddech'));
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ex]');if(a)showEx(a.dataset.ex)});
+
+// oddech
+let bT=null,bEnd=0;
+const ball=$('#ball'),bTxt=$('#bTxt');
+function bStop(){clearTimeout(bT);bT=null;ball.style.transitionDuration='1s';ball.style.transform='scale(1)';bTxt.innerHTML='Gotowe?<small>naciśnij Start</small>'}
+function bRun(){
+ const r=$('#bMode').value.split(',').map(Number),ph=[['Wdech',2.2],['Zatrzymaj',2.2],['Wydech',1],['Zatrzymaj',1]];
+ bEnd=Date.now()+$('#bLen').value*1000;let i=0;
+ const step=()=>{if(Date.now()>=bEnd){bStop();bTxt.innerHTML='Dobrze.<small>Wróć do zwykłego oddechu</small>';return}
+  while(!r[i%4])i++;const k=i%4,s=r[k];ball.style.transitionDuration=s+'s';ball.style.transform=`scale(${ph[k][1]})`;
+  let left=s;const tick=()=>{bTxt.innerHTML=`${ph[k][0]}<small>${left}</small>`;left--};tick();
+  const iv=setInterval(()=>{if(left<1||!bT){clearInterval(iv);return}tick()},1000);
+  i++;bT=setTimeout(step,s*1000)};
+ bT=1;step()}
+$('#bStart').onclick=()=>{bStop();bRun()};$('#bStop').onclick=bStop;
+
+// uziemienie
+const g=[['5','rzeczy, które widzisz','Rozejrzyj się powoli. Nazwij kolory i kształty.'],['4','rzeczy, które czujesz dotykiem','Materiał ubrania, oparcie krzesła, temperatura powietrza.'],['3','dźwięki, które słyszysz','Te bliskie i te dalekie. Nie oceniaj ich.'],['2','zapachy','Jeśli nic nie czujesz, przypomnij sobie ulubiony zapach.'],['1','smak','Łyk wody albo smak w ustach w tej chwili.']];
+let gi=0;
+function drawG(){$('#gSteps').innerHTML=g.map((s,i)=>`<li class="${i===gi?'cur':i<gi?'past':''}"><b>${s[0]}</b><span>${s[1]}</span></li>`).join('');
+ $('#gHead').textContent=gi<5?`Krok ${gi+1} z 5`:'Gotowe';$('#gHint').textContent=gi<5?g[gi][2]:'Zauważ, jak czujesz się teraz w porównaniu z początkiem.';$('#gNext').textContent=gi<4?'Dalej':gi===4?'Zakończ':'Od nowa'}
+$('#gNext').onclick=()=>{gi=gi<5?gi+1:0;drawG()};$('#gPrev').onclick=()=>{gi=Math.max(0,gi-1);drawG()};drawG();
+
+// ruch
+const mv=[['Barki','Unieś barki do uszu, opuść. 5 razy.',30],['Szyja','Powoli przechyl głowę w prawo i w lewo.',30],['Ramiona','Spleć dłonie, wyciągnij przed siebie.',30],['Plecy','Skręt tułowia w obie strony.',30],['Nogi','Wspięcia na palce albo marsz w miejscu.',30],['Odpoczynek','Ręce na brzuchu, trzy spokojne oddechy.',30]];
+let mi=-1,mT=null;
+function drawM(){$('#mSteps').innerHTML=mv.map((m,i)=>`<li class="${i===mi?'cur':i<mi?'past':''}"><b>${i+1}</b><span><b style="all:unset;font-weight:700">${m[0]}</b>, ${m[1]}</span></li>`).join('')}
+function mStop(){clearTimeout(mT);mi=-1;drawM()}
+$('#mStart').onclick=()=>{mStop();const nx=()=>{mi++;drawM();if(mi<mv.length)mT=setTimeout(nx,mv[mi][2]*1000);else toast('Brawo, 3 minuty ruchu za tobą')};nx()};
+$('#mStop').onclick=mStop;drawM();
+
+// sensoryka
+const tl=['Słuchawki wyciszające','Przygaszone światło','Koc obciążeniowy','Gniotek lub fidget','Mocny uścisk lub docisk','Ciche, ciemne miejsce','Ulubiona muzyka','Zimna woda na dłonie','Bujanie, kołysanie','Okulary przeciwsłoneczne','Miękkie ubranie','Ulubiony zapach'];
+const mine=ls.get('tools',[0,1,5]);
+$('#tools').innerHTML=tl.map((t,i)=>`<label><input type="checkbox" data-i="${i}" ${mine.includes(i)?'checked':''}>${t}</label>`).join('');
+$('#tools').addEventListener('change',e=>{const i=+e.target.dataset.i,ix=mine.indexOf(i);if(e.target.checked&&ix<0)mine.push(i);if(!e.target.checked&&ix>=0)mine.splice(ix,1);ls.set('tools',mine)});
+
+// żywienie
+function drawW(){$('#water').innerHTML=Array.from({length:8},(_,i)=>`<button class="${i<day.water?'f':''}" data-i="${i}" aria-label="Szklanka ${i+1}"></button>`).join('');$('#wTxt').textContent=`${day.water} z 8 szklanek`;$('#foodSum').textContent=`${day.water} z 8 szklanek, ${day.meals.length} z 4 posiłków`}
+$('#water').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;day.water=day.water===i+1?i:i+1;saveDay();drawW()});
+const ml=['Śniadanie','Obiad','Przekąska','Kolacja'];
+function drawMeals(){$('#meals').innerHTML=ml.map((m,i)=>{const on=day.meals.includes(i);return `<li class="${on?'done':''}" style="grid-template-columns:minmax(0,1fr) auto"><span>${m}</span><input type="checkbox" data-i="${i}" ${on?'checked':''} aria-label="${m}"></li>`}).join('');drawW()}
+$('#meals').addEventListener('change',e=>{const i=+e.target.dataset.i;day.meals=e.target.checked?[...day.meals,i]:day.meals.filter(x=>x!==i);saveDay();drawMeals()});
+drawMeals();
+const safe=ls.get('safe',['Owsianka','Kanapka z serem','Banan','Jogurt naturalny']);
+function drawSafe(){$('#safe').innerHTML=safe.map((s,i)=>`<span>${esc(s)}<button data-i="${i}" aria-label="Usuń ${esc(s)}">×</button></span>`).join('')}
+$('#safe').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;safe.splice(+b.dataset.i,1);ls.set('safe',safe);drawSafe()});
+$('#safeF').addEventListener('submit',e=>{e.preventDefault();const v=$('#safeIn').value.trim();if(!v)return;safe.push(v);ls.set('safe',safe);$('#safeIn').value='';drawSafe()});
+drawSafe();
+const lowE=[['Do 5 minut','Jogurt z płatkami i owocem, kanapka z jajkiem lub hummusem, garść orzechów i jabłko.'],['Do 15 minut','Makaron z mrożonymi warzywami i jajkiem, omlet, kasza z gotowymi warzywami z puszki.'],['Na zapas','Gotuj podwójną porcję i mroź. Trzymaj w szafce: kaszę, puszkę ciecierzycy, mrożone warzywa.']];
+$('#lowE').innerHTML='<div class="grid" style="margin-bottom:16px">'+lowE.map(l=>`<div class="card"><h3>${l[0]}</h3><p style="margin:0">${l[1]}</p></div>`).join('')+'</div>';
+
+// ustawienia
+const opt=ls.get('opt',{calm:false,big:false,dark:false,rem:false});
+function applyOpt(){document.body.classList.toggle('calm',opt.calm);document.documentElement.style.setProperty('--fs',opt.big?1.15:1);
+ if(opt.dark)document.documentElement.dataset.theme='dark';else if(document.documentElement.dataset.theme==='dark'&&applyOpt.set)delete document.documentElement.dataset.theme;
+ applyOpt.set=opt.dark;$('#calmBtn').setAttribute('aria-pressed',opt.calm);$('#calmBtn').textContent=opt.calm?'Bodźce: mniej':'Mniej bodźców';
+ $('#optCalm').checked=opt.calm;$('#optBig').checked=opt.big;$('#optDark').checked=opt.dark;$('#optRem').checked=opt.rem;ls.set('opt',opt)}
+[['#optCalm','calm'],['#optBig','big'],['#optDark','dark'],['#optRem','rem']].forEach(([id,k])=>$(id).addEventListener('change',e=>{opt[k]=e.target.checked;applyOpt();if(k==='rem')toast(opt.rem?'Przypomnienia włączone':'Przypomnienia wyłączone')}));
+$('#calmBtn').onclick=()=>{opt.calm=!opt.calm;applyOpt();toast(opt.calm?'Tryb ograniczenia bodźców włączony':'Tryb ograniczenia bodźców wyłączony')};
+applyOpt();
+
+// SOS
+const dlg=$('#sos');
+$('#sosBtn').onclick=()=>{$('#sosTools').textContent=mine.length?'Twoja skrzynka: '+mine.map(i=>tl[i]).join(', ')+'.':'';const pl=spF.filter(f=>sp[f[0]]);$('#sosPlan').innerHTML=pl.length?'<h3>Mój plan</h3>'+pl.map(f=>`<p><b>${f[1]}:</b> ${esc(sp[f[0]])}</p>`).join(''):'';dlg.showModal()};
+$('#sosClose').onclick=()=>dlg.close();
+$('#sosBreath').onclick=()=>{dlg.close();location.hash='cwiczenia';showEx('oddech');bStop();bRun()};
+
+// narzędzia: zakładki
+function showT(t){$$('#tTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('#v-narzedzia .ex').forEach(x=>x.classList.toggle('on',x.id==='t-'+t));ls.set('tool',t)}
+$('#tTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showT(b.dataset.t)});
+showT(ls.get('tool','dziennik'));
+
+// dziennik
+const jr=ls.get('journal',{});
+const jt=jr[today]||(jr[today]={});
+const mL=['bardzo źle','słabo','tak sobie','dobrze','bardzo dobrze'];
+let mood=jt.m||3;
+function drawMood(){$('#sM').innerHTML=[1,2,3,4,5].map(n=>`<button aria-pressed="${mood===n}" data-n="${n}" aria-label="${mL[n-1]}">${n}</button>`).join('');$('#mVal').textContent=mL[mood-1]}
+$('#sM').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mood=+b.dataset.n;drawMood()});
+$('#jNote').value=jt.note||'';
+const dk=x=>x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate();
+const dn=['nd','pn','wt','śr','cz','pt','sb'];
+function drawWeek(){const days=[...Array(7)].map((_,i)=>{const x=new Date(d);x.setDate(d.getDate()-6+i);return x});
+ $('#week').innerHTML=days.map(x=>{const r=jr[dk(x)]||{};return `<div title="${dk(x)}"><i style="height:${(r.e||0)*20}%"></i><i style="height:${(r.m||0)*20}%"></i></div>`}).join('');
+ $('#wkl').innerHTML=days.map(x=>`<span>${dn[x.getDay()]}</span>`).join('');
+ const rs=days.map(x=>jr[dk(x)]).filter(r=>r&&r.m);const low=rs.filter(r=>r.e<=2).length;
+ $('#wkNote').textContent=rs.length<3?'Zapisuj wpisy przez kilka dni, a zobaczysz tu swoje wzorce.':low>=4?'Energia była niska w '+low+' z ostatnich dni. To może być sygnał przeciążenia: zaplanuj więcej odpoczynku i rozważ rozmowę ze specjalistą.':'Średni nastrój: '+(rs.reduce((a,r)=>a+r.m,0)/rs.length).toFixed(1)+' na 5.'}
+$('#jSave').onclick=()=>{Object.assign(jt,{e:ck.e,b:ck.b,m:mood,note:$('#jNote').value});ls.set('journal',jr);drawWeek();toast('Wpis zapisany')};
+drawMood();drawWeek();
+
+// sen
+const ev=['Przygaś światła','Odłóż telefon','Ciepły prysznic lub napar','Przygotuj rzeczy na jutro','5 minut oddechu lub czytania'];
+day.eve=day.eve||[];
+function drawEve(){$('#eve').innerHTML=ev.map((x,i)=>{const on=day.eve.includes(i);return `<li class="${on?'done':''}" style="grid-template-columns:minmax(0,1fr) auto"><span>${x}</span><input type="checkbox" data-i="${i}" ${on?'checked':''} aria-label="${x}"></li>`}).join('')}
+$('#eve').addEventListener('change',e=>{const i=+e.target.dataset.i;day.eve=e.target.checked?[...day.eve,i]:day.eve.filter(x=>x!==i);saveDay();drawEve()});
+drawEve();
+const qL=['bardzo źle','słabo','średnio','dobrze','świetnie'];
+function drawSleep(){const q=jt.sq||0;$('#sQ').innerHTML=[1,2,3,4,5].map(n=>`<button aria-pressed="${q===n}" data-n="${n}" aria-label="${qL[n-1]}">${n}</button>`).join('');$('#sqVal').textContent=q?qL[q-1]:'';
+ const h=jt.sh;$('#sleepTip').textContent=h==null||h===''?'':h<6?'Mniej niż 6 godzin: dziś zaplanuj lżejszy dzień i wcześniejsze wyciszenie.':h>10?'Długi sen bez wypoczęcia bywa znakiem przeciążenia. Obserwuj, czy się powtarza.':'Dobrze. Stała pora snu pomoże utrzymać ten rytm.'}
+$('#sH').value=jt.sh??'';
+$('#sH').addEventListener('change',e=>{jt.sh=e.target.value===''?null:+e.target.value;ls.set('journal',jr);drawSleep()});
+$('#sQ').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;jt.sq=+b.dataset.n;ls.set('journal',jr);drawSleep()});
+drawSleep();
+
+// energia
+day.tasks=day.tasks||[['Praca: najważniejsze zadanie',3],['Zakupy',2],['Telefon do urzędu',2]];
+let cost=1;
+function drawTasks(){const used=day.tasks.reduce((a,t)=>a+t[1],0);$('#meter').className='meter'+(used>10?' over':'');$('#meter i').style.width=Math.min(100,used*10)+'%';
+ $('#budTxt').textContent=used>10?`Zaplanowano ${used} z 10. Co możesz przełożyć albo komuś oddać?`:`Zaplanowano ${used} z 10. Zostaje ${10-used} na odpoczynek i niespodzianki.`;
+ $('#tasks').innerHTML=day.tasks.map((t,i)=>`<li style="grid-template-columns:minmax(0,1fr) auto auto"><span>${esc(t[0])}</span><span class="tag">${'●'.repeat(t[1])}</span><button class="small" data-i="${i}" aria-label="Usuń">Usuń</button></li>`).join('')}
+$('#tasks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;day.tasks.splice(+b.dataset.i,1);saveDay();drawTasks()});
+$('#costSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cost=+b.dataset.c;$$('#costSel button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#taskF').addEventListener('submit',e=>{e.preventDefault();const v=$('#taskIn').value.trim();if(!v)return;day.tasks.push([v,cost]);saveDay();$('#taskIn').value='';drawTasks()});
+drawTasks();
+const ph=['Dziękuję za propozycję, ale tym razem odmówię.','Potrzebuję chwili do namysłu. Odpowiem jutro.','Mogę to zrobić, ale nie przed piątkiem.','Dziś nie mam już siły na rozmowę. Czy możemy wrócić do tego jutro?','Wolę ustalić to mailowo, wtedy łatwiej mi się skupić.','Potrzebuję krótkiej przerwy, wrócę za 15 minut.'];
+$('#phr').innerHTML=ph.map((x,i)=>`<div class="phr"><span>${x}</span><button class="small" data-i="${i}">Kopiuj</button></div>`).join('');
+$('#phr').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{await navigator.clipboard.writeText(ph[+b.dataset.i]);toast('Skopiowano')}catch(err){toast('Nie udało się skopiować')}});
+
+// karty
+const cards=ls.get('cards',['Potrzebuję ciszy','Nie mogę teraz mówić','Potrzebuję przerwy','Jest mi za głośno','Proszę, mów wolniej','Daj mi 10 minut','Proszę, nie dotykaj mnie','Potrzebuję wyjść na chwilę','Jestem przeciążona / przeciążony']);
+function drawCards(){$('#cards').innerHTML=cards.map((c,i)=>`<button data-i="${i}">${esc(c)}</button>`).join('')}
+$('#cards').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#bigTxt').textContent=cards[+b.dataset.i];$('#bigCard').showModal()});
+$('#bigCard').addEventListener('click',()=>$('#bigCard').close());
+$('#cardF').addEventListener('submit',e=>{e.preventDefault();const v=$('#cardIn').value.trim();if(!v)return;cards.push(v);ls.set('cards',cards);$('#cardIn').value='';drawCards()});
+drawCards();
+
+// zmiany
+const sc=ls.get('scen',{'Wizyta u lekarza':['Sprawdź adres i drogę, zobacz zdjęcia budynku','Zapisz pytania i objawy na kartce','Spakuj słuchawki, wodę, dokument','W poczekalni: oddech 4-6','Po wizycie: 30 minut odpoczynku'],'Podróż':['Plan trasy i godzin, z zapasem','Lista rzeczy do spakowania dzień wcześniej','Bilet i dokumenty w jednym miejscu','Słuchawki i przekąska pod ręką','Cicha przerwa po dotarciu na miejsce'],'Nowe miejsce pracy':['Obejrzyj zdjęcia biura i drogę dojazdu','Zapytaj o plan pierwszego dnia','Ustal miejsce, gdzie można odpocząć','Przygotuj krótkie przedstawienie się','Wieczorem: nic więcej w planie']});
+const done=ls.get('scenDone',{});
+let cur=ls.get('scenCur',Object.keys(sc)[0]);if(!sc[cur])cur=Object.keys(sc)[0];
+function drawSc(){$('#scSel').innerHTML=Object.keys(sc).map(k=>`<option ${k===cur?'selected':''}>${esc(k)}</option>`).join('');const dn=done[cur]||[];
+ $('#scSteps').innerHTML=sc[cur].map((x,i)=>`<li class="${dn.includes(i)?'done':''}"><time>${i+1}</time><span>${esc(x)}</span><input type="checkbox" data-i="${i}" ${dn.includes(i)?'checked':''} aria-label="Krok ${i+1}"></li>`).join('')}
+$('#scSel').addEventListener('change',e=>{cur=e.target.value;ls.set('scenCur',cur);drawSc()});
+$('#scSteps').addEventListener('change',e=>{const i=+e.target.dataset.i,dn=done[cur]||[];done[cur]=e.target.checked?[...dn,i]:dn.filter(x=>x!==i);ls.set('scenDone',done);drawSc()});
+$('#scF').addEventListener('submit',e=>{e.preventDefault();const v=$('#scIn').value.trim();if(!v)return;sc[cur].push(v);ls.set('scen',sc);$('#scIn').value='';drawSc()});
+drawSc();
+
+// plan bezpieczeństwa
+const spF=[['sig','Moje sygnały ostrzegawcze','np. przestaję jeść, unikam ludzi'],['help','Co mi pomaga','np. spacer z psem, ciemny pokój'],['place','Bezpieczne miejsca','np. mój pokój, park przy domu'],['ppl','Do kogo mogę się odezwać','imię i numer'],['pro','Mój specjalista','imię, numer, godziny'],['why','Co jest dla mnie ważne','osoby, rzeczy, plany']];
+const sp=ls.get('safety',{});
+$('#sp').innerHTML=spF.map(f=>`<label class="fl" for="sp-${f[0]}">${f[1]}</label><textarea id="sp-${f[0]}" data-k="${f[0]}" placeholder="${f[2]}"></textarea>`).join('');
+spF.forEach(f=>$('#sp-'+f[0]).value=sp[f[0]]||'');
+$('#sp').addEventListener('input',e=>{sp[e.target.dataset.k]=e.target.value;ls.set('safety',sp);$('#spSaved').textContent='Zapisano na tym urządzeniu'});
+
+// dźwięki
+const snd=[['bialy','Biały szum'],['rozowy','Różowy szum'],['brazowy','Brązowy szum'],['deszcz','Deszcz'],['fale','Fale']];
+let ac=null,src=null,gain=null,lfo=null,sT=null,on='';
+$('#snd').innerHTML=snd.map(x=>`<button data-k="${x[0]}" aria-pressed="false">${x[1]}</button>`).join('');
+function noise(kind){const n=ac.sampleRate*8,b=ac.createBuffer(1,n,ac.sampleRate),o=b.getChannelData(0);let l=0,b0=0,b1=0,b2=0;
+ for(let i=0;i<n;i++){const w=Math.random()*2-1;if(kind==='bialy')o[i]=w*.3;else if(kind==='brazowy'||kind==='fale'){l=(l+.02*w)/1.02;o[i]=l*3.5}else{b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;o[i]=(b0+b1+b2+w*.1848)*.12}}return b}
+function sStop(){if(src){src.stop();src=null}if(lfo){lfo.stop();lfo=null}clearTimeout(sT);on='';$$('#snd button').forEach(b=>b.setAttribute('aria-pressed','false'));$('#visTxt').textContent='Wybierz dźwięk'}
+function sPlay(k){sStop();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){toast('Dźwięk niedostępny w tej przeglądarce');return}
+ src=ac.createBufferSource();src.buffer=noise(k);src.loop=true;gain=ac.createGain();gain.gain.value=+$('#vol').value;let node=src;
+ if(k==='deszcz'){const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=2500;f.Q.value=.5;node.connect(f);node=f}
+ if(k==='fale'){const g2=ac.createGain();g2.gain.value=.5;lfo=ac.createOscillator();lfo.frequency.value=.09;const lg=ac.createGain();lg.gain.value=.45;lfo.connect(lg).connect(g2.gain);lfo.start();node.connect(g2);node=g2}
+ node.connect(gain).connect(ac.destination);src.start();on=k;
+ $$('#snd button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('#visTxt').textContent=snd.find(x=>x[0]===k)[1];
+ const t=+$('#sTimer').value;if(t)sT=setTimeout(sStop,t*1000)}
+$('#snd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.k===on?sStop():sPlay(b.dataset.k)});
+$('#vol').addEventListener('input',e=>{if(gain)gain.gain.value=+e.target.value});
+$('#sndStop').onclick=sStop;
+
+// routing
+const views=['dzis','wiedza','cwiczenia','zywienie','narzedzia','ustawienia'];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'dzis';$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('#nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('main').scrollTop=0}
+addEventListener('hashchange',route);route();
+}
+</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
