@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spokojna przystań</title>
-<meta name="claude:search" content="Klikalny prototyp aplikacji mobilnej i tabletowej do radzenia sobie ze stresem, przeciążeniem i zmęczeniem. Ma ekran dnia z krótkim samopoczuciem, bazę wiedzy, ćwiczenia oddechowe z animowanym kołem, uziemienie krok po kroku, ruch, regulację sensoryczną i moduł żywienia z licznikiem wody, własną bazę wiedzy z dodawaniem i edycją tekstów, a także dziennik nastroju z wykresem tygodnia, plan na jutro, sen, budżet energii, karty motywacyjne, przygotowanie do zmian, plan bezpieczeństwa i generator szumów oraz miejsce na zadanie pytania asystentowi AI dzienniczek leków i przypomnienie o przerwie z sygnałem dźwiękowym. Spokojne, stonowane kolory i tryb ograniczenia bodźców, w stylu aplikacji wellbeing.">
+<meta name="claude:search" content="Klikalny prototyp aplikacji mobilnej i tabletowej do radzenia sobie ze stresem, przeciążeniem i zmęczeniem. Ma ekran dnia z krótkim samopoczuciem, bazę wiedzy, ćwiczenia oddechowe z animowanym kołem, uziemienie krok po kroku, ruch, regulację sensoryczną i moduł żywienia z licznikiem wody, własną bazę wiedzy z dodawaniem i edycją tekstów, a także dziennik nastroju z wykresem tygodnia, plan na jutro, sen, budżet energii, karty motywacyjne, przygotowanie do zmian, plan bezpieczeństwa i generator szumów oraz miejsce na zadanie pytania asystentowi AI dzienniczek leków, własne linki i przypomnienie o przerwie z sygnałem dźwiękowym. Spokojne, stonowane kolory i tryb ograniczenia bodźców, w stylu aplikacji wellbeing.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -283,6 +283,7 @@ textarea{min-height:88px;resize:vertical}
  <div class="tabs" id="kbCats" style="margin-top:0"></div>
  <div id="kb"></div>
  <p id="kbEmpty" class="lead" hidden>Nic tu nie pasuje. Zmień wyszukiwanie albo dodaj własną informację.</p>
+ <div style="margin-top:16px"><div class="card" data-links="wiedza" data-hint="np. artykuł lub podcast o wypaleniu"></div></div>
  <button class="small" id="kbReset" style="margin-top:8px">Przywróć teksty startowe</button>
 </section>
 
@@ -317,6 +318,7 @@ textarea{min-height:88px;resize:vertical}
    <div class="row"><button class="btn" id="bStart">Start</button><button class="btn alt" id="bStop">Stop</button></div>
    <p style="margin-top:12px;font-size:15px;color:var(--mute)">Jeśli kręci się w głowie, wróć do zwykłego oddechu.</p>
   </div>
+  <div class="card" data-links="oddech" data-hint="np. nagranie z oddechem"></div>
  </div>
 
  <div class="ex" id="ex-uziemienie">
@@ -331,6 +333,7 @@ textarea{min-height:88px;resize:vertical}
    <div class="row"><button class="btn alt" id="gPrev">Wstecz</button><button class="btn" id="gNext">Dalej</button></div>
    <p style="margin-top:14px;font-size:15px;color:var(--mute)">Jeśli któryś zmysł jest teraz przeciążony, pomiń go. To w porządku.</p>
   </div>
+  <div class="card" data-links="uziemienie" data-hint="np. medytacja na YouTube"></div>
  </div>
 
  <div class="ex" id="ex-ruch">
@@ -350,6 +353,7 @@ textarea{min-height:88px;resize:vertical}
     <li>Rozciąganie przed snem z wolnym oddechem</li>
    </ul>
   </div>
+  <div class="card" data-links="ruch" data-hint="np. joga dla początkujących"></div>
  </div>
 
  <div class="ex" id="ex-sensoryka">
@@ -369,6 +373,7 @@ textarea{min-height:88px;resize:vertical}
    </ul>
    <p><b>Co wtedy:</b> zmniejsz wejście (słuchawki, ciemniej, mniej ludzi), daj ciału docisk lub ruch, odłóż decyzje na później.</p>
   </div>
+  <div class="card" data-links="sensoryka" data-hint="np. sklep z kocem obciążeniowym"></div>
  </div>
 </section>
 
@@ -403,6 +408,7 @@ textarea{min-height:88px;resize:vertical}
    <form class="add" id="safeF"><input id="safeIn" placeholder="np. owsianka" aria-label="Dodaj produkt"><button class="btn" type="submit">Dodaj</button></form>
   </div>
  </div>
+ <div style="margin-top:16px"><div class="card" data-links="zywienie" data-hint="np. przepis na szybki obiad"></div></div>
  <h2 style="margin-top:28px">Gdy brakuje sił na gotowanie</h2>
  <div id="lowE"></div>
  <details><summary>Wrażliwość na smak, zapach i konsystencję</summary><div>
@@ -631,7 +637,7 @@ textarea{min-height:88px;resize:vertical}
  <h2 id="kbH">Nowa informacja</h2>
  <label class="fl" for="kbT">Tytuł</label><input class="inp" id="kbT" required>
  <label class="fl" for="kbC">Kategoria</label><select class="inp" id="kbC"></select>
- <label class="fl" for="kbB">Treść</label><textarea id="kbB" style="min-height:200px" placeholder="Pusty wiersz zaczyna nowy akapit. Wiersz zaczynający się od myślnika staje się punktem listy."></textarea>
+ <label class="fl" for="kbB">Treść</label><textarea id="kbB" style="min-height:200px" placeholder="Pusty wiersz zaczyna nowy akapit. Wiersz zaczynający się od myślnika staje się punktem listy. Wklejone linki (https://...) będą klikalne."></textarea>
  <label class="fl" for="kbS">Źródło (opcjonalnie)</label><input class="inp" id="kbS" placeholder="np. WHO, ICD-11">
  <div class="row" style="margin-top:16px"><button class="btn" type="submit">Zapisz</button><button class="btn alt" type="button" id="kbCancel">Anuluj</button><button class="small" type="button" id="kbDel" style="margin-left:auto;min-height:48px">Usuń</button></div>
 </form></dialog>
@@ -716,7 +722,8 @@ const seed=()=>kb.map((k,i)=>({id:'s'+i,t:k[0],c:kbCat[i],h:k[1]}));
 let arts=ls.get('kb',null)||seed(),kbF='Wszystkie',kbEd=null;
 const saveKb=()=>ls.set('kb',arts);
 const toText=h=>h.replace(/<li>/g,'- ').replace(/<\/(p|li)>/g,'\n').replace(/<\/?(ul|ol)>/g,'\n').replace(/<[^>]+>/g,'').replace(/\n{3,}/g,'\n\n').trim();
-const toHtml=t=>t.split(/\n\s*\n/).map(b=>{const ls2=b.split('\n');return ls2.every(l=>/^\s*[-•]/.test(l))?'<ul>'+ls2.map(l=>'<li>'+esc(l.replace(/^\s*[-•]\s*/,''))+'</li>').join('')+'</ul>':'<p>'+esc(b).replace(/\n/g,'<br>')+'</p>'}).join('');
+const lnk=h=>h.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g,'<a href="$1" target="_blank" rel="noopener" style="color:var(--deep);overflow-wrap:anywhere">$1</a>');
+const toHtml=t=>t.split(/\n\s*\n/).map(b=>{const ls2=b.split('\n');return ls2.every(l=>/^\s*[-•]/.test(l))?'<ul>'+ls2.map(l=>'<li>'+lnk(esc(l.replace(/^\s*[-•]\s*/,'')))+'</li>').join('')+'</ul>':'<p>'+lnk(esc(b)).replace(/\n/g,'<br>')+'</p>'}).join('');
 $('#kbC').innerHTML=cats.map(c=>`<option>${c}</option>`).join('');
 function drawKb(){const q=$('#kbQ').value.trim().toLowerCase();
  $('#kbCats').innerHTML=['Wszystkie',...cats].map(c=>`<button role="tab" aria-selected="${c===kbF}" data-c="${c}">${c}</button>`).join('');
@@ -1037,6 +1044,16 @@ $('#brOk').onclick=()=>{$('#brDlg').close();if(br.rep)brGo()};
 $('#brBreath').onclick=()=>{$('#brDlg').close();location.hash='cwiczenia';showEx('oddech');bStop();bRun();if(br.rep)brGo()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&br.end){tick();if(br.end)wake(true)}});
 if(br.end&&br.end<=Date.now()){const late=Date.now()-br.end;br.end=0;ls.set('brk',br);drawBr();if(late<6*3600e3)$('#brDlg').showModal()}else{if(br.end)brI=setInterval(tick,1000);drawBr()}
+
+// moje linki
+const links=ls.get('links',{});
+function drawLinks(box){const k=box.dataset.links,l=links[k]||[];
+ box.innerHTML=`<h3>Moje linki</h3>${l.length?'<ul class="plan">'+l.map((x,i)=>`<li style="grid-template-columns:minmax(0,1fr) auto"><a href="${esc(x.u)}" target="_blank" rel="noopener" style="color:var(--deep);font-weight:700;overflow-wrap:anywhere">${esc(x.t||x.u)}</a><button class="small" type="button" data-x="${i}" aria-label="Usuń link">×</button></li>`).join('')+'</ul>':'<p style="font-size:15px;color:var(--mute)">Dodaj filmy, nagrania albo strony, które ci pomagają.</p>'}
+ <form class="lf" style="display:grid;gap:8px;margin-top:10px"><input class="inp" name="t" placeholder="Nazwa, ${esc(box.dataset.hint)}" aria-label="Nazwa linku"><div class="add"><input name="u" type="url" inputmode="url" placeholder="https://..." aria-label="Adres linku"><button class="btn" type="submit">Dodaj</button></div></form>`}
+$$('[data-links]').forEach(box=>{drawLinks(box);
+ box.addEventListener('submit',e=>{e.preventDefault();const f=e.target;let u=f.querySelector('[name=u]').value.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;try{const x=new URL(u);if(!/^https?:$/.test(x.protocol))throw 0}catch(err){toast('To nie wygląda na adres strony');return}
+  const k=box.dataset.links;(links[k]=links[k]||[]).push({t:f.querySelector('[name=t]').value.trim(),u});ls.set('links',links);drawLinks(box);toast('Dodano link')});
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;links[box.dataset.links].splice(+b.dataset.x,1);ls.set('links',links);drawLinks(box)})});
 
 // routing
 const views=['dzis','jutro','wiedza','cwiczenia','zywienie','narzedzia','ustawienia'];
