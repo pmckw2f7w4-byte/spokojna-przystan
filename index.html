@@ -200,14 +200,26 @@ textarea{min-height:88px;resize:vertical}
    </div>
    <label style="display:flex;gap:10px;align-items:center;min-height:44px;margin-top:6px"><input type="checkbox" id="brRep" style="width:22px;height:22px;accent-color:var(--deep)">Powtarzaj po każdej przerwie</label>
    <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="brWake" style="width:22px;height:22px;accent-color:var(--deep)">Nie wygaszaj ekranu w trakcie odliczania</label>
-   <div class="row" style="margin-top:10px"><button class="btn" id="brStart">Start</button></div>
+   <div class="row" style="margin-top:10px"><button class="btn" id="brStart">Start w aplikacji</button><a class="btn alt" id="brClock" href="shortcuts://run-shortcut?name=Przerwa&amp;input=text&amp;text=45">Ustaw w Zegarze iPhone'a</a></div>
+   <p style="font-size:14px;color:var(--mute);margin:8px 0 0">„Ustaw w Zegarze” zadzwoni także przy zablokowanym telefonie. Najpierw trzeba raz przygotować skrót.</p>
+   <details style="margin:12px 0 0;background:var(--bg)"><summary style="font-size:17px">Jak przygotować skrót (raz, 2 minuty)</summary><div>
+    <ol style="padding-left:20px;margin:0 0 .8em">
+     <li>Otwórz aplikację <b>Skróty</b> i dotknij <b>+</b> w prawym górnym rogu.</li>
+     <li>Dotknij <b>Dodaj czynność</b>, wyszukaj <b>minutnik</b> i wybierz <b>Uruchom minutnik</b>.</li>
+     <li>Dotknij liczby w czynności (np. 30), a następnie <b>Wybierz zmienną</b> i <b>Dane wejściowe skrótu</b>. Jednostkę ustaw na <b>minuty</b>.</li>
+     <li>U góry pojawi się wiersz o danych wejściowych. Dotknij <b>Nigdzie</b> albo <b>Jeśli brak danych wejściowych</b> i wybierz <b>Kontynuuj</b>.</li>
+     <li>Dotknij nazwy skrótu u góry, wybierz <b>Zmień nazwę</b> i wpisz dokładnie <b>Przerwa</b>. Dotknij <b>Gotowe</b>.</li>
+     <li>Dźwięk ustawisz w <b>Zegar</b> → <b>Minutnik</b> → <b>Po zakończeniu</b>.</li>
+    </ol>
+    <p>Potem wróć tutaj, wybierz czas i dotknij „Ustaw w Zegarze iPhone'a”. Przy pierwszym razie iPhone może zapytać o zgodę: wybierz <b>Zawsze pozwalaj</b>.</p>
+   </div></details>
   </div>
   <div id="brRun" hidden>
    <p id="brLeft" style="font-size:clamp(44px,10vw,64px);font-weight:700;line-height:1;margin:14px 0 6px;font-variant-numeric:tabular-nums"></p>
    <p id="brAt" style="color:var(--mute);font-size:15px"></p>
    <div class="row"><button class="btn alt" id="brPlus">+5 min</button><button class="btn alt" id="brStop">Zatrzymaj</button></div>
   </div>
-  <p style="font-size:14px;color:var(--mute);margin:12px 0 0">Sygnał zabrzmi, gdy aplikacja jest otwarta. Na iPhonie wyłącz tryb cichy (przełącznik z boku), inaczej dźwięku nie będzie.</p>
+  <p style="font-size:14px;color:var(--mute);margin:12px 0 0">„Start w aplikacji” działa, gdy aplikacja jest otwarta. Na iPhonie wyłącz tryb cichy (przełącznik z boku), inaczej dźwięku nie będzie.</p>
  </div>
  <div class="grid">
   <div class="card">
@@ -1004,11 +1016,12 @@ const fmt=ms=>{const x=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(x/3600),m=Mat
 async function wake(on){try{if(on&&br.wake&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}if(!on&&wl){await wl.release();wl=null}}catch(e){}}
 function drawBr(){const run=br.end>0;$('#brSet').hidden=run;$('#brRun').hidden=!run;
  $('#brPre').innerHTML=brPres.map(m=>`<button class="small" type="button" data-m="${m}" aria-pressed="${br.min===m}" style="${br.min===m?'background:var(--deep);color:var(--bg);border-color:var(--deep)':''}">${m} min</button>`).join('');
- $('#brMin').value=br.min;$('#brSnd').value=br.snd;$('#brRep').checked=br.rep;$('#brWake').checked=br.wake;
+ $('#brMin').value=br.min;$('#brSnd').value=br.snd;brLink();$('#brRep').checked=br.rep;$('#brWake').checked=br.wake;
  $('#brState').textContent=run?'odliczam':'wyłączone';
  if(run){const e=new Date(br.end);$('#brAt').textContent=`Przerwa o ${e.getHours()}:${String(e.getMinutes()).padStart(2,'0')}${br.rep?', potem co '+br.min+' min':''}`;tick()}}
 function tick(){if(!br.end)return;const left=br.end-Date.now();$('#brLeft').textContent=fmt(left);if(left<=0)fire()}
 function fire(){const late=Date.now()-br.end;br.end=0;ls.set('brk',br);clearInterval(brI);brI=null;wake(false);drawBr();if(late<120000)chime(br.snd,3);if(!$('#brDlg').open)$('#brDlg').showModal()}
+function brLink(){$('#brClock').href='shortcuts://run-shortcut?name=Przerwa&input=text&text='+br.min}
 function brGo(min){br.end=Date.now()+(min||br.min)*60000;ls.set('brk',br);actx();clearInterval(brI);brI=setInterval(tick,1000);wake(true);drawBr()}
 $('#brPre').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;br.min=+b.dataset.m;ls.set('brk',br);drawBr()});
 $('#brMin').addEventListener('change',e=>{const v=Math.round(+e.target.value);if(v>=1&&v<=480){br.min=v;ls.set('brk',br)}drawBr()});
