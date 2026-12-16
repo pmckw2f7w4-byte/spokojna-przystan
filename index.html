@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spokojna przystań</title>
-<meta name="claude:search" content="Klikalny prototyp aplikacji mobilnej i tabletowej do radzenia sobie ze stresem, przeciążeniem i zmęczeniem. Ma ekran dnia z krótkim samopoczuciem, bazę wiedzy, ćwiczenia oddechowe z animowanym kołem, uziemienie krok po kroku, ruch, regulację sensoryczną i moduł żywienia z licznikiem wody, własną bazę wiedzy z dodawaniem i edycją tekstów, a także dziennik nastroju z wykresem tygodnia, plan na jutro, sen, budżet energii, karty motywacyjne, przygotowanie do zmian, plan bezpieczeństwa i generator szumów oraz miejsce na zadanie pytania asystentowi AI i dzienniczek leków. Spokojne, stonowane kolory i tryb ograniczenia bodźców, w stylu aplikacji wellbeing.">
+<meta name="claude:search" content="Klikalny prototyp aplikacji mobilnej i tabletowej do radzenia sobie ze stresem, przeciążeniem i zmęczeniem. Ma ekran dnia z krótkim samopoczuciem, bazę wiedzy, ćwiczenia oddechowe z animowanym kołem, uziemienie krok po kroku, ruch, regulację sensoryczną i moduł żywienia z licznikiem wody, własną bazę wiedzy z dodawaniem i edycją tekstów, a także dziennik nastroju z wykresem tygodnia, plan na jutro, sen, budżet energii, karty motywacyjne, przygotowanie do zmian, plan bezpieczeństwa i generator szumów oraz miejsce na zadanie pytania asystentowi AI dzienniczek leków i przypomnienie o przerwie z sygnałem dźwiękowym. Spokojne, stonowane kolory i tryb ograniczenia bodźców, w stylu aplikacji wellbeing.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -187,6 +187,27 @@ textarea{min-height:88px;resize:vertical}
    <div class="scale" id="sB"></div>
    <p id="tip" style="margin:0;font-size:15px;color:var(--ink)"></p>
   </div>
+ </div>
+ <div class="card" id="brCard" style="margin-bottom:16px">
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap"><h2 style="margin:0">Przypomnienie o przerwie</h2><span id="brState" class="tag"></span></div>
+  <div id="brSet">
+   <p style="font-size:15px;margin:8px 0">Za ile czasu dać ci znać?</p>
+   <div class="row" id="brPre"></div>
+   <div class="row" style="margin-top:10px;align-items:center"><label for="brMin" style="font-size:15px">Albo wpisz minuty</label><input class="inp" id="brMin" type="number" min="1" max="480" inputmode="numeric" style="width:110px"></div>
+   <div class="row" style="margin-top:10px;align-items:center;gap:16px">
+    <label for="brSnd" style="font-size:15px">Dźwięk</label><select class="inp" id="brSnd" style="width:auto"><option value="gong">Miękki gong</option><option value="dzw">Dzwoneczki</option><option value="ton">Spokojny ton</option></select>
+    <button class="small" type="button" id="brTest">Posłuchaj</button>
+   </div>
+   <label style="display:flex;gap:10px;align-items:center;min-height:44px;margin-top:6px"><input type="checkbox" id="brRep" style="width:22px;height:22px;accent-color:var(--deep)">Powtarzaj po każdej przerwie</label>
+   <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="brWake" style="width:22px;height:22px;accent-color:var(--deep)">Nie wygaszaj ekranu w trakcie odliczania</label>
+   <div class="row" style="margin-top:10px"><button class="btn" id="brStart">Start</button></div>
+  </div>
+  <div id="brRun" hidden>
+   <p id="brLeft" style="font-size:clamp(44px,10vw,64px);font-weight:700;line-height:1;margin:14px 0 6px;font-variant-numeric:tabular-nums"></p>
+   <p id="brAt" style="color:var(--mute);font-size:15px"></p>
+   <div class="row"><button class="btn alt" id="brPlus">+5 min</button><button class="btn alt" id="brStop">Zatrzymaj</button></div>
+  </div>
+  <p style="font-size:14px;color:var(--mute);margin:12px 0 0">Sygnał zabrzmi, gdy aplikacja jest otwarta. Na iPhonie wyłącz tryb cichy (przełącznik z boku), inaczej dźwięku nie będzie.</p>
  </div>
  <div class="grid">
   <div class="card">
@@ -575,7 +596,7 @@ textarea{min-height:88px;resize:vertical}
   <label class="set"><span><b>Tryb ograniczenia bodźców</b><small>Stonowane kolory, bez animacji, bez ozdobników</small></span><input type="checkbox" class="sw" id="optCalm"></label>
   <label class="set"><span><b>Większy tekst</b><small>Powiększa czcionkę w całej aplikacji</small></span><input type="checkbox" class="sw" id="optBig"></label>
   <label class="set"><span><b>Ciemny motyw</b><small>Mniej światła wieczorem</small></span><input type="checkbox" class="sw" id="optDark"></label>
-  <label class="set"><span><b>Przypomnienia o przerwach</b><small>W pełnej wersji: delikatne powiadomienie co 90 min</small></span><input type="checkbox" class="sw" id="optRem"></label>
+  <a class="set" href="#dzis" style="color:inherit;text-decoration:none"><span><b>Przypomnienia o przerwach</b><small>Ustawiasz je na ekranie Dziś</small></span><span class="tag">Otwórz</span></a>
  </div>
  <p class="note" style="max-width:680px">Prototyp. Dane zapisują się tylko na tym urządzeniu. Treści mają charakter edukacyjny i nie zastępują porady lekarza, psychologa, psychoterapeuty ani dietetyka.</p>
 </section>
@@ -615,6 +636,12 @@ textarea{min-height:88px;resize:vertical}
  <div class="row" style="margin-top:16px"><button class="btn" type="submit">Zapisz</button><button class="btn alt" type="button" id="mdCancel">Anuluj</button><button class="small" type="button" id="mdDel" style="margin-left:auto;min-height:48px">Usuń</button></div>
 </form></dialog>
 <dialog id="bigCard"><div class="in" id="bigIn"><p id="bigTxt"></p></div></dialog>
+<dialog id="brDlg"><div class="in">
+ <h2>Pora na przerwę</h2>
+ <p>Odejdź na chwilę od tego, co robisz. Wybierz jedno:</p>
+ <ul style="padding-left:20px"><li>Wypij szklankę wody</li><li>Wstań i rozciągnij ramiona</li><li>Popatrz przez okno w dal przez minutę</li><li>Zrób 5 spokojnych oddechów</li></ul>
+ <div class="row"><button class="btn" id="brBreath">Oddychaj ze mną</button><button class="btn alt" id="brSnooze">Za 5 min</button><button class="btn alt" id="brOk">Zrobione</button></div>
+</div></dialog>
 <dialog id="sos"><div class="in">
  <h2>Zatrzymaj się. Jesteś bezpieczna.</h2>
  <ol class="steps" style="margin:12px 0">
@@ -758,8 +785,8 @@ const opt=ls.get('opt',{calm:false,big:false,dark:false,rem:false});
 function applyOpt(){document.body.classList.toggle('calm',opt.calm);document.documentElement.style.setProperty('--fs',opt.big?1.15:1);
  if(opt.dark)document.documentElement.dataset.theme='dark';else if(document.documentElement.dataset.theme==='dark'&&applyOpt.set)delete document.documentElement.dataset.theme;
  applyOpt.set=opt.dark;$('#calmBtn').setAttribute('aria-pressed',opt.calm);$('#calmBtn').textContent=opt.calm?'Bodźce: mniej':'Mniej bodźców';
- $('#optCalm').checked=opt.calm;$('#optBig').checked=opt.big;$('#optDark').checked=opt.dark;$('#optRem').checked=opt.rem;ls.set('opt',opt)}
-[['#optCalm','calm'],['#optBig','big'],['#optDark','dark'],['#optRem','rem']].forEach(([id,k])=>$(id).addEventListener('change',e=>{opt[k]=e.target.checked;applyOpt();if(k==='rem')toast(opt.rem?'Przypomnienia włączone':'Przypomnienia wyłączone')}));
+ $('#optCalm').checked=opt.calm;$('#optBig').checked=opt.big;$('#optDark').checked=opt.dark;ls.set('opt',opt)}
+[['#optCalm','calm'],['#optBig','big'],['#optDark','dark']].forEach(([id,k])=>$(id).addEventListener('change',e=>{opt[k]=e.target.checked;applyOpt();if(k==='rem')toast(opt.rem?'Przypomnienia włączone':'Przypomnienia wyłączone')}));
 $('#calmBtn').onclick=()=>{opt.calm=!opt.calm;applyOpt();toast(opt.calm?'Tryb ograniczenia bodźców włączony':'Tryb ograniczenia bodźców wyłączony')};
 applyOpt();
 
@@ -962,6 +989,41 @@ $('#aiQ').addEventListener('input',aiLink);$('#aiCtx').addEventListener('change'
 $('#aiGo').addEventListener('click',e=>{const q=$('#aiQ').value.trim();if(!q){e.preventDefault();toast('Najpierw wpisz pytanie');return}aiLink();if(!aiHist.includes(q)){aiHist.unshift(q);aiHist.splice(8);ls.set('aiHist',aiHist);setTimeout(drawAi,300)}});
 $('#aiCopy').onclick=async()=>{try{await navigator.clipboard.writeText(aiPrompt());toast('Skopiowano. Wklej w Claude')}catch(err){toast('Nie udało się skopiować')}};
 drawAi();
+
+// przerwy
+const br=Object.assign({min:45,snd:'gong',rep:false,wake:false,end:0},ls.get('brk',{}));
+let bac=null,brI=null,wl=null;
+const brPres=[15,25,45,60,90];
+function actx(){try{bac=bac||new (window.AudioContext||window.webkitAudioContext)();if(bac.state!=='running')bac.resume();return bac}catch(e){return null}}
+function tone(a,f,t0,dur,vol,type){const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(a.destination);o.start(t0);o.stop(t0+dur+.05)}
+function chime(k,times){const a=actx();if(!a)return;let t=a.currentTime+.05;for(let r=0;r<(times||1);r++){
+ if(k==='gong'){tone(a,196,t,3.5,.35);tone(a,392,t,2.5,.12);tone(a,588,t,1.5,.05);t+=3}
+ else if(k==='dzw'){[1047,1319,1568,2093].forEach((f,i)=>tone(a,f,t+i*.18,1.4,.18,'triangle'));t+=2}
+ else{tone(a,440,t,1.2,.25);tone(a,554,t+1,1.6,.22);t+=2.8}}}
+const fmt=ms=>{const x=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(x/3600),m=Math.floor(x%3600/60),sc=x%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(sc).padStart(2,'0')};
+async function wake(on){try{if(on&&br.wake&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}if(!on&&wl){await wl.release();wl=null}}catch(e){}}
+function drawBr(){const run=br.end>0;$('#brSet').hidden=run;$('#brRun').hidden=!run;
+ $('#brPre').innerHTML=brPres.map(m=>`<button class="small" type="button" data-m="${m}" aria-pressed="${br.min===m}" style="${br.min===m?'background:var(--deep);color:var(--bg);border-color:var(--deep)':''}">${m} min</button>`).join('');
+ $('#brMin').value=br.min;$('#brSnd').value=br.snd;$('#brRep').checked=br.rep;$('#brWake').checked=br.wake;
+ $('#brState').textContent=run?'odliczam':'wyłączone';
+ if(run){const e=new Date(br.end);$('#brAt').textContent=`Przerwa o ${e.getHours()}:${String(e.getMinutes()).padStart(2,'0')}${br.rep?', potem co '+br.min+' min':''}`;tick()}}
+function tick(){if(!br.end)return;const left=br.end-Date.now();$('#brLeft').textContent=fmt(left);if(left<=0)fire()}
+function fire(){const late=Date.now()-br.end;br.end=0;ls.set('brk',br);clearInterval(brI);brI=null;wake(false);drawBr();if(late<120000)chime(br.snd,3);if(!$('#brDlg').open)$('#brDlg').showModal()}
+function brGo(min){br.end=Date.now()+(min||br.min)*60000;ls.set('brk',br);actx();clearInterval(brI);brI=setInterval(tick,1000);wake(true);drawBr()}
+$('#brPre').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;br.min=+b.dataset.m;ls.set('brk',br);drawBr()});
+$('#brMin').addEventListener('change',e=>{const v=Math.round(+e.target.value);if(v>=1&&v<=480){br.min=v;ls.set('brk',br)}drawBr()});
+$('#brSnd').addEventListener('change',e=>{br.snd=e.target.value;ls.set('brk',br);chime(br.snd,1)});
+$('#brRep').addEventListener('change',e=>{br.rep=e.target.checked;ls.set('brk',br)});
+$('#brWake').addEventListener('change',e=>{br.wake=e.target.checked;ls.set('brk',br)});
+$('#brTest').onclick=()=>chime(br.snd,1);
+$('#brStart').onclick=()=>brGo();
+$('#brStop').onclick=()=>{br.end=0;ls.set('brk',br);clearInterval(brI);brI=null;wake(false);drawBr()};
+$('#brPlus').onclick=()=>{br.end+=300000;ls.set('brk',br);drawBr()};
+$('#brSnooze').onclick=()=>{$('#brDlg').close();brGo(5)};
+$('#brOk').onclick=()=>{$('#brDlg').close();if(br.rep)brGo()};
+$('#brBreath').onclick=()=>{$('#brDlg').close();location.hash='cwiczenia';showEx('oddech');bStop();bRun();if(br.rep)brGo()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&br.end){tick();if(br.end)wake(true)}});
+if(br.end&&br.end<=Date.now()){const late=Date.now()-br.end;br.end=0;ls.set('brk',br);drawBr();if(late<6*3600e3)$('#brDlg').showModal()}else{if(br.end)brI=setInterval(tick,1000);drawBr()}
 
 // routing
 const views=['dzis','jutro','wiedza','cwiczenia','zywienie','narzedzia','ustawienia'];
